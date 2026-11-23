@@ -7,7 +7,7 @@ const asText = (value: FormDataEntryValue | null) =>
     typeof value === "string" ? value : null;
 
 export const addOrEditAuthorAction = async (formData: FormData) => {
-    const id = formData.get("id");
+    const id = Number(formData.get("id"));
     const name = formData.get("name");
     const email = formData.get("email");
     const description = formData.get("description");
@@ -15,7 +15,7 @@ export const addOrEditAuthorAction = async (formData: FormData) => {
     const slug = formData.get("slug");
     const title = formData.get("title");
     const author = {
-        id: id === null ? undefined : Number(id),
+        id: id > 0 ? id : undefined,
         slug: asText(slug),
         name: asText(name) ?? "",
         email: asText(email),
@@ -24,11 +24,11 @@ export const addOrEditAuthorAction = async (formData: FormData) => {
         title: asText(title),
     };
     try {
-        await addOrEditAuthor(author);
+        const result = await addOrEditAuthor(author);
         if (author.slug) {
             clearCache(author.slug);
         }
-        return { status: true };
+        return { status: true, id: result.id };
     } catch (err) {
         console.error(err);
         return { status: false, message: err };

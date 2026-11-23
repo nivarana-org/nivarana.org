@@ -35,11 +35,10 @@ function AuthorRow({ id, name, slug }: Author) {
 
 export default async function Page({}) {
     const authors = await getAuthorsOverview();
-    const nextCount = Number(authors[0].id) + 1;
     return (
         <div className="flex flex-col gap-2 p-2">
             <div className="p-2 flex flex-row gap-2">
-                <Link href={`/admin/people/${nextCount}`}>
+                <Link href={`/admin/people/0`}>
                     <Button>New Author</Button>
                 </Link>
             </div>

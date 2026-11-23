@@ -22,6 +22,7 @@ const ArticleEditor = dynamic(
 );
 
 export default function AuthorEditPage({ author }: { author: Author }) {
+    const [authorId, setAuthorId] = useState(author.id);
     const [submitting, setSubmitting] = useState(false);
     const [name, setName] = useState(author?.name || "");
     const [email, setEmail] = useState(author?.email || "");
@@ -39,17 +40,19 @@ export default function AuthorEditPage({ author }: { author: Author }) {
             onSubmit={async (e) => {
                 e.preventDefault();
                 const data = new FormData(e.currentTarget);
-                data.append("id", `${author.id}`);
+                data.append("id", `${authorId}`);
                 data.append("description", description);
                 data.append("image", image);
                 data.append("email", email);
                 setSubmitting(true);
-                const { status, message } = await addOrEditAuthorAction(data);
+                const { status, message, id } =
+                    await addOrEditAuthorAction(data);
                 setSubmitting(false);
                 if (!status) {
                     alert(message);
                 } else {
                     setFixedSlug(slug);
+                    setAuthorId(id);
                     if (
                         confirm(
                             "Author updated successfully. Open the public page now?",

@@ -37,6 +37,7 @@ export const addOrEditAuthor = asAdmin(
                     .column("id")
                     .doUpdateSet({ ...author, updated_at: timestamp }),
             )
-            .execute();
+            .returning("id")
+            .executeTakeFirstOrThrow();
     },
 );
