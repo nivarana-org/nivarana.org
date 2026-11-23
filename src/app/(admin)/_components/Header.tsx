@@ -10,6 +10,7 @@ function Header({ email, picture }: { email: string; picture?: string }) {
                 <Image
                     src={logo}
                     alt="logo"
+                    loading="eager"
                     className="md:w-17.5 w-20"
                     width={100}
                 />
