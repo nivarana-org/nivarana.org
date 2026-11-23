@@ -5,7 +5,7 @@ export default async function Page(props: Props) {
     const params = await props.params;
     const pageId = Number(params.id);
     const page = await getPage(pageId);
-    return <PageEditPage page={JSON.parse(JSON.stringify(page))} />;
+    return <PageEditPage page={page} />;
 }
 
 type Props = {

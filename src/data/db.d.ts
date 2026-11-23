@@ -166,7 +166,7 @@ export interface Settings {
 }
 
 export interface StaticPages {
-    contents: string | null;
+    contents: string;
     created_at: Timestamp | null;
     id: Generated<number>;
     slug: string;

@@ -19,17 +19,17 @@ type Page = {
     contents: string;
 };
 
-export default function PageEditPage({ page }: { page: Page }) {
-    const [slug, setSlug] = useState(page.slug || "");
-    const [title, setTitle] = useState(page.title || "");
-    const [contents, setContents] = useState(page.contents || "");
+export default function PageEditPage({ page }: { page: Page | undefined }) {
+    const [slug, setSlug] = useState(page?.slug || "");
+    const [title, setTitle] = useState(page?.title || "");
+    const [contents, setContents] = useState(page?.contents || "");
     const [saving, setSaving] = useState(false);
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setSaving(true);
         const formData = new FormData();
-        formData.append("id", `${page.id}`);
+        formData.append("id", `${page?.id}`);
         formData.append("slug", slug);
         formData.append("title", title);
         formData.append("contents", contents);

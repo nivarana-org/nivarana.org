@@ -3,16 +3,16 @@ import { addOrEditPage } from "./queries";
 import { revalidatePath } from "next/cache";
 
 export const addOrEditPageAction = async (formData: FormData) => {
-    const id = formData.get("id");
-    const slug = formData.get("slug");
-    const title = formData.get("title");
-    const contents = formData.get("contents");
+    const id = Number(formData.get("id"));
+    const slug = String(formData.get("slug"));
+    const title = String(formData.get("title"));
+    const contents = String(formData.get("contents"));
 
     const page = {
-        id: id ? Number(id) : undefined,
-        slug: slug as string,
-        title: title as string,
-        contents: contents as string,
+        id: id > 0 ? id : undefined,
+        slug: slug,
+        title: title,
+        contents: contents,
     };
 
     try {
