@@ -1,4 +1,4 @@
-import { PAGED_LAYOUT, parseStory, resolveLayout } from "@/data/story";
+import { PAGED_LAYOUT, resolveLayout } from "@/data/story";
 
 import {
     getImageFilenameFromSource,
@@ -22,7 +22,7 @@ export default async function Story({
     data: StoryPost;
     chapter?: string;
 }) {
-    const chapters = parseStory(data.contents).chapters;
+    const chapters = data.contents.chapters;
     const layout = resolveLayout(chapters.length, data.layout);
 
     const filenames = new Set<string>();

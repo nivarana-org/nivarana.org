@@ -55,45 +55,6 @@ const parseJson = (value: string): unknown => {
     }
 };
 
-/**
- * Reads a story out of whatever shape `blogs.contents` happens to arrive in.
- *
- * Kysely's `ParseJSONResultsPlugin` auto-parses any string that looks like a
- * JSON document, so `contents` reaches us as an object on some paths and as a
- * string on others. A post whose body has not been migrated yet arrives as a
- * bare HTML string, which we treat as a single untitled chapter.
- */
-export const parseStory = (contents: unknown): Story => {
-    if (contents === null || contents === undefined) {
-        return { chapters: [] };
-    }
-
-    if (typeof contents === "object") {
-        const document = contents as Record<string, unknown>;
-        if (!Array.isArray(document.chapters)) {
-            return { chapters: [] };
-        }
-        return { chapters: document.chapters.map(normalizeChapter) };
-    }
-
-    if (typeof contents === "string") {
-        const trimmed = contents.trim();
-        if (trimmed.length === 0) {
-            return { chapters: [] };
-        }
-        if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
-            const parsed = parseJson(trimmed);
-            if (parsed !== undefined) {
-                return parseStory(parsed);
-            }
-        }
-        // Legacy body: a plain HTML article that has not been migrated yet.
-        return { chapters: [normalizeChapter({ body: contents })] };
-    }
-
-    return { chapters: [] };
-};
-
 /** The canonical on-disk representation of a story. */
 export const serializeStory = (chapters: Chapter[]): string =>
     JSON.stringify({ chapters: chapters.map(normalizeChapter) });

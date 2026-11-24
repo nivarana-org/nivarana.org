@@ -57,11 +57,10 @@ function PostRow({
 
 export default async function Page({}) {
     const articles = await getArticlesOverview();
-    const nextCount = Number(articles[0]?.id ?? 0) + 1;
     return (
         <div className="flex flex-col gap-2 p-2">
             <div className="p-2 flex flex-row gap-2">
-                <Link href={`/admin/articles/${nextCount}`}>
+                <Link href={`/admin/articles/0`}>
                     <Button>New Story</Button>
                 </Link>
             </div>

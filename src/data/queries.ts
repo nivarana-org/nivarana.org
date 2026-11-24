@@ -172,12 +172,7 @@ export type Post = {
     image: string;
     slug: string;
     intro: string;
-    /**
-     * The story document. Kysely's `ParseJSONResultsPlugin` hands us an object
-     * whenever the stored value looks like JSON, so this is either the parsed
-     * document or the raw JSON string — use `parseStory` to read it.
-     */
-    contents: string | Story;
+    contents: Story;
     /** HTML footnotes shown at the end of the post. */
     footnotes: string | null;
     created_at: Date;

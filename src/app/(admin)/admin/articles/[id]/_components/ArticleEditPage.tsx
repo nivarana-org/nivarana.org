@@ -32,7 +32,6 @@ import {
     deriveLayout,
     ensureChapter,
     isPostLayout,
-    parseStory,
     serializeStory,
     type Chapter,
     type PostLayout,
@@ -85,6 +84,7 @@ export default function ArticleEditPage({
     allCategories: { id: number; name: string }[];
     allTags: { id: number; name: string }[];
 }) {
+    const [postId, setPostId] = useState(post.id ?? 0);
     const [submitting, setSubmitting] = useState(false);
     const [values, dispatch] = useImmerReducer(articleEditReducer, {
         title: post?.title || "",
@@ -168,7 +168,7 @@ export default function ArticleEditPage({
     const [image, setImage] = useState(post?.image);
     const [footnotes, setFootnotes] = useState(post?.footnotes || "");
     const [chapters, setChapters] = useState<Chapter[]>(
-        ensureChapter(parseStory(post?.contents).chapters),
+        ensureChapter(post?.contents.chapters),
     );
     // The layout of a story follows its number of chapters: one chapter reads
     // as an article, several read as a photo essay. `layoutChoice` holds the
@@ -208,7 +208,7 @@ export default function ArticleEditPage({
 
         try {
             for (const [index, source] of externalImages.entries()) {
-                const result = await importExternalImageAction(source, post.id);
+                const result = await importExternalImageAction(source, postId);
                 if (result.status) {
                     replacements.set(source, result.link);
                 } else {
@@ -274,7 +274,7 @@ export default function ArticleEditPage({
                     return;
                 }
                 const data = new FormData(e.currentTarget);
-                data.append("id", `${post.id}`);
+                data.append("id", `${postId}`);
                 data.append("contents", serializeStory(chapters));
                 data.append("footnotes", footnotes);
                 data.append("layout", layout);
@@ -287,11 +287,12 @@ export default function ArticleEditPage({
                     data.append("published_at", scheduledTime.toISOString());
                 }
                 setSubmitting(true);
-                const { status, message } = await addOrEditPostAction(data);
+                const { status, message, id } = await addOrEditPostAction(data);
                 setSubmitting(false);
                 if (!status) {
                     alert(message);
                 } else {
+                    setPostId(id ?? 0);
                     dispatch({ type: "freeze-slug" });
                     switch (selectedStatus) {
                         case "SCHEDULED":

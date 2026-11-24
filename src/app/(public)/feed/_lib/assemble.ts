@@ -1,6 +1,6 @@
 import { getArticlesPaginated } from "../queries";
 import { getImageURLFromFileName } from "@/utils/paths";
-import { parseStory } from "@/data/story";
+import { Story } from "@/data/story";
 import { Feed } from "feed";
 
 function escapeXml(unsafe: string) {
@@ -26,9 +26,9 @@ function escapeXml(unsafe: string) {
  * The feed body of a story is the concatenation of its chapters. A story with
  * a single chapter — a plain article — reads exactly like its body.
  */
-const getContent = (post: { contents: string | null }) => {
-    return parseStory(post.contents)
-        .chapters.map((chapter) => {
+const getContent = (contents: Story) => {
+    return contents.chapters
+        .map((chapter) => {
             const heading = chapter.title
                 ? `<h2>${chapter.title}</h2>\n<hr>`
                 : "";
@@ -70,7 +70,7 @@ export const getFeed = async () => {
             id: url,
             link: url,
             description: post.intro ?? "",
-            content: getContent(post),
+            content: getContent(post.contents as Story),
             author: authors,
             contributor: authors,
             date: post.published_time,

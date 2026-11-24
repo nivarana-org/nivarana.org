@@ -12,20 +12,14 @@ import {
     type Category,
     type Author,
 } from "./queries";
-import {
-    parseStory,
-    resolveLayout,
-    storyBodyText,
-    type PostLayout,
-} from "./story";
+import { resolveLayout, Story, storyBodyText, type PostLayout } from "./story";
 
 export interface Post {
     id: number;
     slug: string;
     views?: number;
     title: string;
-    /** The story document, serialised as JSON. */
-    contents: string;
+    contents: Story;
     category: number;
     authors: number[];
     editors: number[];
@@ -266,24 +260,22 @@ export const incrementBlogViewCount = async (id: number) => {
     return row?.views;
 };
 
-export const addOrEditPost = asAdmin(async (post: Post) => {
+type MaybeNewPost = Omit<Post, "id"> & { id: number | undefined };
+
+export const addOrEditPost = asAdmin(async (post: MaybeNewPost) => {
     const timestamp = new Date(Date.now());
 
-    const chapters = parseStory(post.contents).chapters;
+    const chapters = post.contents.chapters;
     const layout = resolveLayout(chapters.length, post.layout);
     const bodyText = storyBodyText(chapters);
 
     return await db.transaction().execute(async (trx) => {
-        // Upsert into blogs table
         const { authors, editors, category, tags, ...rest } = post;
 
-        // The publication date is stamped the first time the post goes live
-        // and kept from then on, so editing a published post does not move
-        // it. A post that is scheduled for later keeps the date it was given.
         const existing = await trx
             .selectFrom("blogs")
             .select(["status", "published_at"])
-            .where("id", "=", post.id)
+            .where("id", "=", post.id ?? 0)
             .executeTakeFirst();
         const publishedAt =
             post.published_at ??

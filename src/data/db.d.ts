@@ -12,6 +12,18 @@ export type Generated<T> =
         ? ColumnType<S, I | undefined, U>
         : ColumnType<T, T | undefined, T>;
 
+export type Json = JsonValue;
+
+export type JsonArray = JsonValue[];
+
+export type JsonObject = {
+    [x: string]: JsonValue | undefined;
+};
+
+export type JsonPrimitive = boolean | number | string | null;
+
+export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
+
 export type MediaType = "audio" | "document" | "image";
 
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
@@ -57,19 +69,19 @@ export interface Authors {
 
 export interface Blogs {
     body_text: string | null;
-    contents: string | null;
+    contents: Json;
     created_at: Timestamp;
     footnotes: string | null;
     id: Generated<number>;
     image: Generated<string | null>;
     intro: string | null;
     language: Generated<string | null>;
-    layout: Generated<string | null>;
+    layout: Generated<string>;
     published_at: Timestamp | null;
     slug: string | null;
     status: Generated<string | null>;
     title: Generated<string | null>;
-    updated_at: Timestamp | null;
+    updated_at: Timestamp;
     views: Generated<number>;
 }
 

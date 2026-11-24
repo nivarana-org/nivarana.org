@@ -1,14 +1,14 @@
 import ArticleEditPage from "./_components/ArticleEditPage";
-import { getAllAuthors } from "./queries";
+import { EditablePost, getAllAuthors } from "./queries";
 import { getAllCategories } from "./queries";
 import { getAllTags } from "./queries";
 import { getArticleFullWithRelations } from "./queries";
-import { deriveLayout, serializeStory } from "@/data/story";
+import { deriveLayout, PostLayout, serializeStory, Story } from "@/data/story";
 
 const getEmptyPost = (postId: number) => {
     return {
         title: "",
-        contents: serializeStory([{ title: "", body: "" }]),
+        contents: { chapters: [{ title: "", body: "" }] },
         id: postId,
         image: "logo.png",
         footnotes: "",
@@ -27,15 +27,13 @@ export default async function Page(props: Props) {
             getAllCategories(),
             getAllTags(),
         ]);
-    const post = rowPost
-        ? JSON.parse(JSON.stringify(rowPost))
-        : getEmptyPost(postId);
+    const post = rowPost ? rowPost : getEmptyPost(postId);
     const allAuthors = rowAllAuthors.map((a) => ({ ...a }));
     const allCategories = rowAllCategories.map((c) => ({ ...c }));
     const allTags = rowAllTags.map((t) => ({ ...t }));
     return (
         <ArticleEditPage
-            post={post}
+            post={post as EditablePost}
             allAuthors={allAuthors}
             allCategories={allCategories}
             allTags={allTags}

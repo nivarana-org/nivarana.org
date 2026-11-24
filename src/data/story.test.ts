@@ -6,82 +6,11 @@ import {
     deriveLayout,
     ensureChapter,
     isPostLayout,
-    parseStory,
     resolveLayout,
     serializeStory,
     storyBodyText,
     stripHtml,
 } from "./story";
-
-describe("parseStory", () => {
-    test("reads a story document that arrives as an object", () => {
-        const story = parseStory({
-            chapters: [{ title: "One", body: "<p>First</p>", image: "a.png" }],
-        });
-        expect(story.chapters).toHaveLength(1);
-        expect(story.chapters[0]).toEqual({
-            title: "One",
-            body: "<p>First</p>",
-            image: "a.png",
-        });
-    });
-
-    test("reads a story document that arrives as a JSON string", () => {
-        const story = parseStory(
-            JSON.stringify({
-                chapters: [{ title: "One", body: "<p>First</p>" }],
-            }),
-        );
-        expect(story.chapters).toHaveLength(1);
-        expect(story.chapters[0].title).toBe("One");
-    });
-
-    test("treats a legacy HTML body as a single untitled chapter", () => {
-        const story = parseStory("<p>Just an article</p>");
-        expect(story.chapters).toEqual([
-            { title: "", body: "<p>Just an article</p>", image: null },
-        ]);
-    });
-
-    test("returns no chapters for empty or missing content", () => {
-        expect(parseStory(null).chapters).toEqual([]);
-        expect(parseStory(undefined).chapters).toEqual([]);
-        expect(parseStory("").chapters).toEqual([]);
-        expect(parseStory("   ").chapters).toEqual([]);
-    });
-
-    test("ignores chapters that are not objects and fills in the gaps", () => {
-        const story = parseStory({
-            chapters: [null, { title: 42, body: null }, { body: "<p>ok</p>" }],
-        });
-        expect(story.chapters).toEqual([
-            { title: "", body: "", image: null },
-            { title: "", body: "", image: null },
-            { title: "", body: "<p>ok</p>", image: null },
-        ]);
-    });
-
-    test("survives a document without chapters", () => {
-        expect(parseStory({ something: "else" }).chapters).toEqual([]);
-        expect(parseStory("{}").chapters).toEqual([]);
-    });
-});
-
-describe("serializeStory", () => {
-    test("round trips a story", () => {
-        const chapters = [
-            { title: "One", body: "<p>First</p>", image: "a.png" },
-            { title: "Two", body: "<p>Second</p>", image: null },
-        ];
-        expect(parseStory(serializeStory(chapters)).chapters).toEqual(chapters);
-    });
-
-    test("writes the canonical document shape", () => {
-        expect(serializeStory([{ title: "One", body: "<p>First</p>" }])).toBe(
-            '{"chapters":[{"title":"One","body":"<p>First</p>","image":null}]}',
-        );
-    });
-});
 
 describe("deriveLayout", () => {
     test("a single chapter reads as an article", () => {

@@ -19,7 +19,7 @@ export type EditablePost = {
     title: string | null;
     slug: string | null;
     /** The story document — a parsed object or the raw JSON string. */
-    contents: string | Story;
+    contents: Story;
     image: string | null;
     intro: string | null;
     footnotes: string | null;
@@ -27,7 +27,7 @@ export type EditablePost = {
     updated_at: Date;
     layout: PostLayout | null;
     status: string | null;
-    published_at: Date;
+    published_at: Date | null;
     language: string | null;
     views: number;
     authors: {

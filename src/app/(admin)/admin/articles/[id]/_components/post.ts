@@ -10,7 +10,7 @@ export const addOrEditPostAction = async (formData: FormData) => {
     };
     const id = Number(text("id"));
     const title = text("title");
-    const contents = text("contents");
+    const contents = JSON.parse(text("contents"));
     const authors = text("authors")
         .split(",")
         .filter((a) => a.length > 0)
@@ -30,7 +30,7 @@ export const addOrEditPostAction = async (formData: FormData) => {
     const language = text("language");
     const layout = text("layout");
     const post = {
-        id,
+        id: id > 0 ? id : undefined,
         slug,
         title,
         contents,
@@ -49,9 +49,9 @@ export const addOrEditPostAction = async (formData: FormData) => {
         layout: isPostLayout(layout) ? layout : null,
     };
     try {
-        await addOrEditPost(post);
+        const id = await addOrEditPost(post);
         clearCache();
-        return { status: true };
+        return { status: true, id };
     } catch (err) {
         console.error(err);
         return { status: false, message: err };
