@@ -68,14 +68,6 @@ const normalizeChapter = (raw: unknown): Chapter => {
     };
 };
 
-const parseJson = (value: string): unknown => {
-    try {
-        return JSON.parse(value);
-    } catch {
-        return undefined;
-    }
-};
-
 /** The canonical on-disk representation of a story. */
 export const serializeStory = (chapters: Chapter[]): string =>
     JSON.stringify({ chapters: chapters.map(normalizeChapter) });

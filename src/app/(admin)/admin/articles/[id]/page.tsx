@@ -3,7 +3,7 @@ import { EditablePost, getAllAuthors } from "./queries";
 import { getAllCategories } from "./queries";
 import { getAllTags } from "./queries";
 import { getArticleFullWithRelations } from "./queries";
-import { deriveLayout, PostLayout, serializeStory, Story } from "@/data/story";
+import { deriveLayout } from "@/data/story";
 
 const getEmptyPost = (postId: number) => {
     return {
