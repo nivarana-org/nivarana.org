@@ -351,5 +351,5 @@ export const getArticlesByRelation = (
                     .where("pr.relation_id", "=", relationId),
             ),
         )
-        .orderBy("b.created_at", "desc")
+        .orderBy("b.published_at", "desc")
         .execute();
