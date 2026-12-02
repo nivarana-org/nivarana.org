@@ -274,7 +274,7 @@ export const addOrEditPost = asAdmin(async (post: MaybeNewPost) => {
 
         const existing = await trx
             .selectFrom("blogs")
-            .select(["status", "published_at"])
+            .select(["status", "published_at", "created_at"])
             .where("id", "=", post.id ?? 0)
             .executeTakeFirst();
         const publishedAt =
@@ -283,12 +283,14 @@ export const addOrEditPost = asAdmin(async (post: MaybeNewPost) => {
                 ? existing.published_at
                 : timestamp);
 
+        // A new post gets the current time; editing one keeps its original
+        // creation date even though the form never sends that field back.
         const values = {
             ...rest,
             published_at: publishedAt,
             layout,
             body_text: bodyText,
-            created_at: timestamp,
+            created_at: existing?.created_at ?? timestamp,
             updated_at: timestamp,
         };
 
