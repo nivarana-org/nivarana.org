@@ -14,11 +14,17 @@ import { useEffect, useEffectEvent } from "react";
 export default function ClearChapter() {
     const pathname = usePathname();
     const searchParams = useSearchParams();
+    const search = searchParams.toString();
     const clearAddressBar = useEffectEvent(() => {
+        // Next.js patches `history.replaceState` so it restores the router
+        // state, which re-renders this component with fresh `searchParams`.
+        // Without this guard the effect would write history again on every
+        // restore, looping until the browser blocks further history changes.
+        if (!window.location.search) return;
         window.history.replaceState(null, "", pathname);
     });
     useEffect(() => {
         clearAddressBar();
-    }, [searchParams]);
+    }, [pathname, search]);
     return null;
 }
