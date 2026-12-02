@@ -22,6 +22,8 @@ import StoryFooter from "./StoryFooter";
 import StoryFootnotes from "./StoryFootnotes";
 import StoryMeta from "./StoryMeta";
 import type { StoryPost } from "./types";
+import Citation from "./Citation";
+import { buildArticleCslItem } from "../../_lib/citation";
 
 /**
  * The continuous layout: the whole story is one long read, the way a plain
@@ -147,6 +149,11 @@ export default function ContinuousStory({
                         ))}
                         <StoryFootnotes data={data} />
                         <div className="mt-4">
+                            <Citation
+                                item={buildArticleCslItem(data)}
+                                template="apa"
+                                lang="en-US"
+                            />
                             <PrintButton />
                         </div>
                         <PrintLinks links={printLinks} />

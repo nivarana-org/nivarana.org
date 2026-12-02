@@ -15,6 +15,8 @@ import StoryFooter from "./StoryFooter";
 import StoryFootnotes from "./StoryFootnotes";
 import StoryHero from "./StoryHero";
 import type { StoryPost } from "./types";
+import Citation from "./Citation";
+import { buildArticleCslItem } from "../../_lib/citation";
 
 /**
  * The paged layout: a story is read one chapter at a time, behind a full
@@ -75,6 +77,12 @@ export default function PagedStory({
                         />
                     ))}
                     <StoryFootnotes data={data} className="max-w-4xl mx-auto" />
+                    <Citation
+                        item={buildArticleCslItem(data)}
+                        template="apa"
+                        lang="en-US"
+                        className="max-w-4xl mx-auto"
+                    />
                     <div className="mt-6 print:hidden">
                         <div className="max-w-4xl mx-auto flex justify-end">
                             <PrintButton />
