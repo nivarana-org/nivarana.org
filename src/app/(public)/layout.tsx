@@ -9,6 +9,8 @@ import Banner from "./_components/banner/Banner";
 */
 export const dynamic = "force-dynamic";
 
+const isProduction = process.env.NODE_ENV === "production";
+
 export default async function PublicLayout({
     children,
 }: Readonly<{
@@ -21,7 +23,9 @@ export default async function PublicLayout({
             {children}
             <hr className="print:hidden" />
             <Footer />
-            <Script src="https://analytics.nivarana.org/js/container_PLSD2pj6.js" />
+            {isProduction && (
+                <Script src="https://analytics.nivarana.org/js/container_PLSD2pj6.js" />
+            )}
         </>
     );
 }
