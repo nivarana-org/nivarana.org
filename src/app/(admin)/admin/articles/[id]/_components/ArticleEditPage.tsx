@@ -22,15 +22,18 @@ import { DateTimePicker } from "@mui/x-date-pickers";
 import moment from "moment";
 import type { Moment } from "moment";
 import StoryEditor from "./StoryEditor";
+import FlipbookEditor from "./FlipbookEditor";
 import PersonSelect from "./PersonSelect";
 import RichTextEditor from "@/app/(admin)/admin/_components/RichTextEditor";
 import { useImmerReducer } from "use-immer";
 import { articleEditReducer } from "./article-edit-title-slug-reducer";
 import {
     CONTINUOUS_LAYOUT,
+    FLIPBOOK_LAYOUT,
     PAGED_LAYOUT,
     deriveLayout,
     ensureChapter,
+    isPdfChapter,
     isPostLayout,
     serializeStory,
     type Chapter,
@@ -47,6 +50,12 @@ const statuses = [
     { id: "SCHEDULED", name: "Scheduled" },
     { id: "PUBLISHED", name: "Published" },
 ];
+
+const layoutLabels: Record<PostLayout, string> = {
+    continuous: "Continuous (article)",
+    paged: "Paged (photo essay)",
+    flipbook: "Flipbook (PDF)",
+};
 
 const languages = [
     { id: "en", name: "English" },
@@ -273,6 +282,13 @@ export default function ArticleEditPage({
                     alert("Please add editors");
                     return;
                 }
+                if (
+                    layout === FLIPBOOK_LAYOUT &&
+                    !chapters.some(isPdfChapter)
+                ) {
+                    alert("Please select a PDF for at least one chapter");
+                    return;
+                }
                 const data = new FormData(e.currentTarget);
                 data.append("id", `${postId}`);
                 data.append("contents", serializeStory(chapters));
@@ -442,10 +458,17 @@ export default function ArticleEditPage({
                     ></MediaPicker>
                 </FormControl>
 
-                <StoryEditor
-                    chapters={chapters}
-                    onChange={handleChaptersChange}
-                />
+                {layout === FLIPBOOK_LAYOUT ? (
+                    <FlipbookEditor
+                        chapters={chapters}
+                        onChange={handleChaptersChange}
+                    />
+                ) : (
+                    <StoryEditor
+                        chapters={chapters}
+                        onChange={handleChaptersChange}
+                    />
+                )}
 
                 <FormControl fullWidth>
                     <FormLabel className="font-bold">Footnotes</FormLabel>
@@ -464,18 +487,20 @@ export default function ArticleEditPage({
                     helperText="Choose editor"
                 />
 
-                <div>
-                    <Button
-                        type="button"
-                        variant="outlined"
-                        disabled={imageImportProgress !== null}
-                        onClick={() => void handleImportExternalImages()}
-                    >
-                        {imageImportProgress
-                            ? `Importing images (${imageImportProgress.completed}/${imageImportProgress.total})...`
-                            : "Download and upload external images to Nivarana"}
-                    </Button>
-                </div>
+                {layout !== FLIPBOOK_LAYOUT && (
+                    <div>
+                        <Button
+                            type="button"
+                            variant="outlined"
+                            disabled={imageImportProgress !== null}
+                            onClick={() => void handleImportExternalImages()}
+                        >
+                            {imageImportProgress
+                                ? `Importing images (${imageImportProgress.completed}/${imageImportProgress.total})...`
+                                : "Download and upload external images to Nivarana"}
+                        </Button>
+                    </div>
+                )}
 
                 <FormControl fullWidth>
                     <InputLabel htmlFor="layout-select" className="font-bold">
@@ -489,22 +514,24 @@ export default function ArticleEditPage({
                         displayEmpty
                         required
                         renderValue={(selected) =>
-                            selected === PAGED_LAYOUT
-                                ? "Paged (photo essay)"
-                                : "Continuous (article)"
+                            layoutLabels[selected as PostLayout] ?? selected
                         }
                     >
                         <MenuItem value={CONTINUOUS_LAYOUT}>
-                            Continuous (article)
+                            {layoutLabels[CONTINUOUS_LAYOUT]}
                         </MenuItem>
                         <MenuItem value={PAGED_LAYOUT}>
-                            Paged (photo essay)
+                            {layoutLabels[PAGED_LAYOUT]}
+                        </MenuItem>
+                        <MenuItem value={FLIPBOOK_LAYOUT}>
+                            {layoutLabels[FLIPBOOK_LAYOUT]}
                         </MenuItem>
                     </Select>
                     <p className="text-xs text-gray-600 mt-1">
                         A story with one chapter reads as an article, a story
                         with several reads as a photo essay. Choose a layout to
-                        override that.
+                        override that. A flipbook reads a PDF per chapter in a
+                        page-turning viewer.
                     </p>
                 </FormControl>
 

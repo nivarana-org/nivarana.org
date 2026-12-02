@@ -1,6 +1,6 @@
 import { getArticlesPaginated } from "../queries";
 import { getImageURLFromFileName } from "@/utils/paths";
-import { Story } from "@/data/story";
+import { isPdfChapter, Story } from "@/data/story";
 import { Feed } from "feed";
 
 function escapeXml(unsafe: string) {
@@ -32,6 +32,10 @@ const getContent = (contents: Story) => {
             const heading = chapter.title
                 ? `<h2>${chapter.title}</h2>\n<hr>`
                 : "";
+            if (isPdfChapter(chapter)) {
+                const url = escapeXml(getImageURLFromFileName(chapter.pdf));
+                return `${heading}<p><a href="${url}">Read the PDF</a></p>`;
+            }
             return `${heading}${chapter.body}`;
         })
         .join("\n<br/>\n");

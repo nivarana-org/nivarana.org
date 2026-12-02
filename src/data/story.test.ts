@@ -2,9 +2,11 @@ import { describe, expect, test } from "vitest";
 
 import {
     CONTINUOUS_LAYOUT,
+    FLIPBOOK_LAYOUT,
     PAGED_LAYOUT,
     deriveLayout,
     ensureChapter,
+    isPdfChapter,
     isPostLayout,
     resolveLayout,
     serializeStory,
@@ -28,6 +30,7 @@ describe("resolveLayout", () => {
     test("keeps a stored layout", () => {
         expect(resolveLayout(1, PAGED_LAYOUT)).toBe(PAGED_LAYOUT);
         expect(resolveLayout(7, CONTINUOUS_LAYOUT)).toBe(CONTINUOUS_LAYOUT);
+        expect(resolveLayout(1, FLIPBOOK_LAYOUT)).toBe(FLIPBOOK_LAYOUT);
     });
 
     test("falls back to the derived layout when nothing is stored", () => {
@@ -42,11 +45,42 @@ describe("resolveLayout", () => {
 });
 
 describe("isPostLayout", () => {
-    test("knows the two layouts", () => {
+    test("knows the three layouts", () => {
         expect(isPostLayout(CONTINUOUS_LAYOUT)).toBe(true);
         expect(isPostLayout(PAGED_LAYOUT)).toBe(true);
+        expect(isPostLayout(FLIPBOOK_LAYOUT)).toBe(true);
         expect(isPostLayout("article")).toBe(false);
         expect(isPostLayout(null)).toBe(false);
+    });
+});
+
+describe("isPdfChapter", () => {
+    test("only accepts a chapter with a PDF", () => {
+        expect(isPdfChapter({ title: "One", body: "" })).toBe(false);
+        expect(isPdfChapter({ title: "One", body: "", pdf: "  " })).toBe(false);
+        expect(isPdfChapter({ title: "One", body: "", pdf: "book.pdf" })).toBe(
+            true,
+        );
+    });
+});
+
+describe("serializeStory", () => {
+    test("keeps a chapter's PDF", () => {
+        expect(
+            JSON.parse(
+                serializeStory([{ title: "One", body: "", pdf: "book.pdf" }]),
+            ),
+        ).toEqual({
+            chapters: [
+                { title: "One", body: "", image: null, pdf: "book.pdf" },
+            ],
+        });
+    });
+
+    test("does not write an empty PDF field", () => {
+        expect(
+            JSON.parse(serializeStory([{ title: "One", body: "text" }])),
+        ).toEqual({ chapters: [{ title: "One", body: "text", image: null }] });
     });
 });
 
@@ -67,6 +101,15 @@ describe("storyBodyText", () => {
                 { title: "Two", body: "<p>Second</p>" },
             ]),
         ).toBe("Second");
+    });
+
+    test("uses the title of a PDF chapter that has no body", () => {
+        expect(
+            storyBodyText([
+                { title: "Annual Report", body: "", pdf: "report.pdf" },
+                { title: "Two", body: "<p>Second</p>" },
+            ]),
+        ).toBe("Annual Report Second");
     });
 });
 

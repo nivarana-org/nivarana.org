@@ -15,24 +15,108 @@ const sanitizedFile = (filePathSegments: string[]) => {
     return { fileName, fullFilePath };
 };
 
+const parseRange = (value: string, size: number) => {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(value.trim());
+    if (!match) {
+        return null;
+    }
+    const [, startText, endText] = match;
+    if (!startText && !endText) {
+        return null;
+    }
+
+    let start: number;
+    let end: number;
+    if (!startText) {
+        const suffixLength = Number(endText);
+        if (!Number.isFinite(suffixLength) || suffixLength <= 0) {
+            return null;
+        }
+        start = Math.max(size - suffixLength, 0);
+        end = size - 1;
+    } else {
+        start = Number(startText);
+        end = endText ? Math.min(Number(endText), size - 1) : size - 1;
+    }
+
+    if (
+        !Number.isInteger(start) ||
+        !Number.isInteger(end) ||
+        start < 0 ||
+        start >= size ||
+        end < start
+    ) {
+        return null;
+    }
+
+    return { start, end };
+};
+
+const readRange = async (filePath: string, start: number, length: number) => {
+    const handle = await fs.open(filePath, "r");
+    try {
+        const buffer = Buffer.alloc(length);
+        await handle.read(buffer, 0, length, start);
+        return buffer;
+    } finally {
+        await handle.close();
+    }
+};
+
 export async function GET(
-    _request: NextRequest,
+    request: NextRequest,
     { params }: { params: Promise<{ path: string[] }> },
 ) {
     const { path: filePathSegments } = await params;
     const { fileName, fullFilePath } = sanitizedFile(filePathSegments);
 
     try {
-        await fs.access(fullFilePath);
+        const stat = await fs.stat(fullFilePath);
         const mimeType = getMimeType(fileName);
-        const fileBuffer = await fs.readFile(fullFilePath);
+        const isPdf = mimeType === "application/pdf";
+        const cacheHeaders: Record<string, string> = isPdf
+            ? {
+                  "Cache-Control": "public, max-age=31536000, immutable",
+              }
+            : {
+                  "Cache-Control": "no-cache, no-store, must-revalidate",
+                  Pragma: "no-cache",
+                  Expires: "0",
+              };
+        const range = request.headers.get("range");
+        if (range) {
+            const parsed = parseRange(range, stat.size);
+            if (!parsed) {
+                return new NextResponse("Range not satisfiable", {
+                    status: 416,
+                    headers: {
+                        "Content-Range": `bytes */${stat.size}`,
+                        "Accept-Ranges": "bytes",
+                    },
+                });
+            }
+            const { start, end } = parsed;
+            const length = end - start + 1;
+            const buffer = await readRange(fullFilePath, start, length);
+            return new NextResponse(buffer, {
+                status: 206,
+                headers: {
+                    "Content-Type": mimeType || "application/octet-stream",
+                    "Content-Length": `${length}`,
+                    "Content-Range": `bytes ${start}-${end}/${stat.size}`,
+                    "Accept-Ranges": "bytes",
+                    ...cacheHeaders,
+                },
+            });
+        }
 
+        const fileBuffer = await fs.readFile(fullFilePath);
         return new NextResponse(fileBuffer, {
             headers: {
                 "Content-Type": mimeType || "application/octet-stream",
-                "Cache-Control": "no-cache, no-store, must-revalidate",
-                Pragma: "no-cache",
-                Expires: "0",
+                "Content-Length": `${stat.size}`,
+                "Accept-Ranges": "bytes",
+                ...cacheHeaders,
             },
         });
     } catch (error: unknown) {

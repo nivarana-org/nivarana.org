@@ -1,4 +1,9 @@
-import { PAGED_LAYOUT, resolveLayout } from "@/data/story";
+import {
+    FLIPBOOK_LAYOUT,
+    PAGED_LAYOUT,
+    isPdfChapter,
+    resolveLayout,
+} from "@/data/story";
 
 import {
     getImageFilenameFromSource,
@@ -6,6 +11,7 @@ import {
 } from "../../_lib/mediaMeta";
 import { getMediaMetaByFilenames } from "../../queries";
 import ContinuousStory from "./ContinuousStory";
+import FlipbookStory from "./flipbook/FlipbookStory";
 import PagedStory from "./PagedStory";
 import type { StoryPost } from "./types";
 
@@ -18,12 +24,30 @@ import type { StoryPost } from "./types";
 export default async function Story({
     data,
     chapter = "0",
+    view,
 }: {
     data: StoryPost;
     chapter?: string;
+    view?: string;
 }) {
     const chapters = data.contents.chapters;
     const layout = resolveLayout(chapters.length, data.layout);
+
+    if (layout === FLIPBOOK_LAYOUT) {
+        const pdfChapters = chapters.filter(isPdfChapter);
+        // A flipbook with no usable PDFs falls back to the normal story
+        // renderers instead of showing a broken reader.
+        if (pdfChapters.length > 0) {
+            return (
+                <FlipbookStory
+                    data={data}
+                    chapters={pdfChapters}
+                    chapter={chapter}
+                    view={view}
+                />
+            );
+        }
+    }
 
     const filenames = new Set<string>();
     const heroFilename = getImageFilenameFromSource(data.image);

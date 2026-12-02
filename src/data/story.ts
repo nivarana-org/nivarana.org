@@ -15,6 +15,11 @@ export type Chapter = {
     title: string;
     body: string;
     image?: string | null;
+    /**
+     * The uploaded PDF for this chapter. A flipbook chapter is read from its
+     * PDF instead of its rich-text body.
+     */
+    pdf?: string | null;
 };
 
 export type Story = {
@@ -22,21 +27,36 @@ export type Story = {
 };
 
 /** How the chapters of a story are arranged on the page. */
-export type PostLayout = "continuous" | "paged";
+export type PostLayout = "continuous" | "paged" | "flipbook";
 
 export const CONTINUOUS_LAYOUT: PostLayout = "continuous";
 export const PAGED_LAYOUT: PostLayout = "paged";
+export const FLIPBOOK_LAYOUT: PostLayout = "flipbook";
 
-export const POST_LAYOUTS: PostLayout[] = [CONTINUOUS_LAYOUT, PAGED_LAYOUT];
+export const POST_LAYOUTS: PostLayout[] = [
+    CONTINUOUS_LAYOUT,
+    PAGED_LAYOUT,
+    FLIPBOOK_LAYOUT,
+];
 
 export const isPostLayout = (value: unknown): value is PostLayout =>
-    value === CONTINUOUS_LAYOUT || value === PAGED_LAYOUT;
+    POST_LAYOUTS.includes(value as PostLayout);
+
+/** A chapter that actually has a PDF, which is what a flipbook can show. */
+export const isPdfChapter = (
+    chapter: Chapter,
+): chapter is Chapter & { pdf: string } =>
+    typeof chapter.pdf === "string" && chapter.pdf.trim().length > 0;
 
 const normalizeChapter = (raw: unknown): Chapter => {
     if (typeof raw !== "object" || raw === null) {
         return { title: "", body: "", image: null };
     }
     const chapter = raw as Record<string, unknown>;
+    const pdf =
+        typeof chapter.pdf === "string" && chapter.pdf.length > 0
+            ? chapter.pdf
+            : null;
     return {
         title: typeof chapter.title === "string" ? chapter.title : "",
         body: typeof chapter.body === "string" ? chapter.body : "",
@@ -44,6 +64,7 @@ const normalizeChapter = (raw: unknown): Chapter => {
             typeof chapter.image === "string" && chapter.image.length > 0
                 ? chapter.image
                 : null,
+        ...(pdf ? { pdf } : {}),
     };
 };
 
@@ -62,10 +83,19 @@ export const serializeStory = (chapters: Chapter[]): string =>
 /**
  * The plain-text body of a story, used to populate the denormalised
  * `blogs.body_text` column that the fulltext index searches.
+ *
+ * A flipbook chapter has no rich text, so its title is used instead: enough to
+ * let readers find the story by the name of the document.
  */
 export const storyBodyText = (chapters: Chapter[]): string =>
     chapters
-        .map((chapter) => stripHtml(chapter.body))
+        .map((chapter) => {
+            const text = stripHtml(chapter.body);
+            if (text.length > 0) {
+                return text;
+            }
+            return chapter.pdf ? chapter.title.trim() : "";
+        })
         .filter((text) => text.length > 0)
         .join(" ");
 

@@ -38,7 +38,11 @@ function PostRow({
                 <Link href={adminLink}>{title}</Link>
             </TableCell>
             <TableCell>
-                {layout === "paged" ? "Photo essay" : "Article"}
+                {layout === "paged"
+                    ? "Photo essay"
+                    : layout === "flipbook"
+                      ? "Flipbook"
+                      : "Article"}
             </TableCell>
             <TableCell>
                 <Box sx={{ display: "flex", gap: 1 }}>

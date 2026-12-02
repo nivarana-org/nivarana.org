@@ -20,12 +20,18 @@ type Props = {
     defaultValue?: string;
     onChange: (value: string) => void;
     type?: MediaType;
+    /** Overrides the file types offered by the upload button. */
+    accept?: string;
+    /** Narrows the items shown in the library, e.g. PDFs only. */
+    filter?: (item: MediaItem) => boolean;
 };
 
 export default function MediaPicker({
     defaultValue,
     onChange,
     type = "image",
+    accept,
+    filter,
 }: Props) {
     const [open, setOpen] = useState(false);
     const [selected, setSelected] = useState(defaultValue ?? "");
@@ -41,24 +47,39 @@ export default function MediaPicker({
     } = useMediaLibrary(type, open);
 
     const selectedMedia = media.find((item) => item.filename === selected);
+    const visibleMedia = filter ? media.filter(filter) : media;
 
     if (!open) {
         return (
             <Box>
                 {selected ? (
-                    <Image
-                        alt={
-                            selectedMedia?.alt_text ||
-                            `Representative image named ${selected}`
-                        }
-                        src={
-                            selectedMedia?.url ||
-                            getImageURLFromFileName(selected)
-                        }
-                        width={200}
-                        height={200}
-                        style={{ height: "50vh", width: "auto" }}
-                    />
+                    type === "image" ? (
+                        <Image
+                            alt={
+                                selectedMedia?.alt_text ||
+                                `Representative image named ${selected}`
+                            }
+                            src={
+                                selectedMedia?.url ||
+                                getImageURLFromFileName(selected)
+                            }
+                            width={200}
+                            height={200}
+                            style={{ height: "50vh", width: "auto" }}
+                        />
+                    ) : (
+                        <a
+                            href={
+                                selectedMedia?.url ||
+                                getImageURLFromFileName(selected)
+                            }
+                            target="_blank"
+                            rel="noreferrer"
+                            className="underline"
+                        >
+                            {selected}
+                        </a>
+                    )
                 ) : (
                     <div>No media selected</div>
                 )}
@@ -102,7 +123,7 @@ export default function MediaPicker({
                 >
                     <MediaLibrary
                         title="Media library"
-                        media={media}
+                        media={visibleMedia}
                         authors={authors}
                         loading={loading}
                         error={error}
@@ -120,7 +141,7 @@ export default function MediaPicker({
                                 onChange("");
                             }
                         }}
-                        accept={ACCEPT_BY_TYPE[type]}
+                        accept={accept ?? ACCEPT_BY_TYPE[type]}
                     />
                 </Box>
             </Modal>

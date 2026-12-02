@@ -16,6 +16,10 @@ const compat = new FlatCompat({
 
 export default defineConfig([
     {
+        // Generated from pdfjs-dist by scripts/copy-pdfjs-assets.mjs.
+        ignores: ["public/pdfjs/**"],
+    },
+    {
         extends: [
             ...nextCoreWebVitals,
             ...nextTypescript,
