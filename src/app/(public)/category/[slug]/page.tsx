@@ -4,6 +4,7 @@ import { getRedirect } from "./queries";
 import { Metadata, ResolvingMetadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
+import { getImageURLFromFileName } from "@/utils/paths";
 
 const cachedGetCategoryBySlug = cache((slug: string) => {
     return getCategoryBySlug(slug);
@@ -55,10 +56,16 @@ export async function generateMetadata(
     const params = await props.params;
     const slug = params.slug;
     const category = await cachedGetCategoryBySlug(slug);
+    if (!category) return {};
+    const imageUrl = getImageURLFromFileName(category.articles[0].image);
+    const optimizedImageUrl = `https://nivarana.org/_next/image?url=${encodeURIComponent(imageUrl)}&w=1200&q=75`;
     return {
         title: category?.name,
         description: category?.intro ?? (await parent).description,
         keywords: (await parent).keywords,
+        openGraph: {
+            images: [optimizedImageUrl],
+        },
     };
 }
 
