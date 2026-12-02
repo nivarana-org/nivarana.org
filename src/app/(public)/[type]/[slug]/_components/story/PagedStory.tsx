@@ -3,8 +3,12 @@ import Link from "next/link";
 import { Button } from "@mui/material";
 
 import type { MediaMetaMap } from "../../_lib/mediaMeta";
+import type { PrintLink } from "../../_lib/print";
 import ChapterNav from "./ChapterNav";
 import ClearChapter from "./ClearChapter";
+import PrintButton from "./PrintButton";
+import PrintHeader from "./PrintHeader";
+import PrintLinks from "./PrintLinks";
 import ScrollToTop from "./ScrollToTop";
 import StoryChapter from "./StoryChapter";
 import StoryFooter from "./StoryFooter";
@@ -29,11 +33,13 @@ export default function PagedStory({
     chapters,
     chapter,
     mediaMeta,
+    printLinks,
 }: {
     data: StoryPost;
     chapters: Chapter[];
     chapter: string;
     mediaMeta: MediaMetaMap;
+    printLinks: PrintLink[];
 }) {
     const singlePage = chapter === "all";
     const total = chapters.length;
@@ -58,8 +64,8 @@ export default function PagedStory({
             <div className="max-w-(--breakpoint-xl) mx-auto">
                 <ClearChapter />
                 <div className="post post-single">
+                    <PrintHeader data={data} mediaMeta={mediaMeta} />
                     <StoryHero data={data} mediaMeta={mediaMeta} />
-                    <div className="mt-6"></div>
                     {chapters.map((c, index) => (
                         <StoryChapter
                             key={index}
@@ -69,6 +75,15 @@ export default function PagedStory({
                         />
                     ))}
                     <StoryFootnotes data={data} className="max-w-4xl mx-auto" />
+                    <div className="mt-6 print:hidden">
+                        <div className="max-w-4xl mx-auto flex justify-end">
+                            <PrintButton />
+                        </div>
+                    </div>
+                    <PrintLinks
+                        links={printLinks}
+                        className="max-w-4xl mx-auto"
+                    />
                 </div>
                 <StoryFooter data={data} />
             </div>
@@ -80,6 +95,7 @@ export default function PagedStory({
             <div className="max-w-(--breakpoint-xl) mx-auto">
                 <ClearChapter />
                 <div className="post post-single">
+                    <PrintHeader data={data} mediaMeta={mediaMeta} />
                     <StoryHero data={data} mediaMeta={mediaMeta} />
                     <div className="mt-6"></div>
                     <StoryChapter
@@ -94,7 +110,7 @@ export default function PagedStory({
                         />
                     )}
 
-                    <div className="max-w-2xl mx-auto text-4xl text-black mt-8 p-2 flex justify-between">
+                    <div className="max-w-2xl mx-auto text-4xl text-black mt-8 p-2 flex justify-between print:hidden">
                         <Link href={{ query: { chapter: "all" } }}>
                             <Button>View in Single Page</Button>
                         </Link>
@@ -119,6 +135,7 @@ export default function PagedStory({
         <div className="max-w-(--breakpoint-xl) mx-auto">
             <ClearChapter />
             <div className="post post-single">
+                <PrintHeader data={data} mediaMeta={mediaMeta} />
                 <div className="mt-6"></div>
                 <ScrollToTop />
                 <StoryChapter

@@ -19,7 +19,7 @@ export default async function PublicLayout({
             <Header />
             <Banner />
             {children}
-            <hr />
+            <hr className="print:hidden" />
             <Footer />
             <Script src="https://analytics.nivarana.org/js/container_PLSD2pj6.js" />
         </>

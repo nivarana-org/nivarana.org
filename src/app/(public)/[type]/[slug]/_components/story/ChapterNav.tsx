@@ -16,7 +16,7 @@ export default function ChapterNav({
     const isLast = chapter + 1 === total;
 
     return (
-        <div className="max-w-2xl mx-auto text-4xl text-black mt-8 p-2 flex justify-between">
+        <div className="max-w-2xl mx-auto text-4xl text-black mt-8 p-2 flex justify-between print:hidden">
             {isFirst ? (
                 <Link href={{ query: { chapter: "all" } }}>
                     <Button>View in Single Page</Button>

@@ -8,10 +8,14 @@ import Sidebar from "@/app/(public)/_components/sidebar";
 
 import { getMediaMeta, type MediaMetaMap } from "../../_lib/mediaMeta";
 import { READING_MEASURE } from "../../_lib/layout";
+import type { PrintLink } from "../../_lib/print";
 import styles from "./ContinuousStory.module.css";
 import PageShare from "../blocks/PageShare";
 import ImageCredit from "../shared/ImageCredit";
 import AudioPlayer from "./AudioPlayer";
+import PrintButton from "./PrintButton";
+import PrintHeader from "./PrintHeader";
+import PrintLinks from "./PrintLinks";
 import ProgressTracker from "./ProgressTracker";
 import StoryChapter from "./StoryChapter";
 import StoryFooter from "./StoryFooter";
@@ -28,10 +32,12 @@ export default function ContinuousStory({
     data,
     chapters,
     mediaMeta,
+    printLinks,
 }: {
     data: StoryPost;
     chapters: Chapter[];
     mediaMeta: MediaMetaMap;
+    printLinks: PrintLink[];
 }) {
     const heroMeta = getMediaMeta(mediaMeta, data.image);
 
@@ -43,7 +49,7 @@ export default function ContinuousStory({
                 so the split reads as a single block instead of two pieces
                 that happen to touch.
             */}
-            <div className="w-full bg-nivarana-white">
+            <div className="w-full bg-nivarana-white print:hidden">
                 <div className=" max-w-7xl mx-auto">
                     <div className="flex flex-col md:flex-row">
                         <div className="flex flex-col justify-end bg-nivarana-white text-nivarana-charcoal md:w-1/2 md:shrink-0">
@@ -109,7 +115,7 @@ export default function ContinuousStory({
             */}
             <div className="mx-auto w-full max-w-7xl mt-5 px-5 md:px-6">
                 <div className="flex justify-center gap-8">
-                    <aside className="hidden w-12 shrink-0 lg:block pt-250 pb-125">
+                    <aside className="hidden w-12 shrink-0 lg:block pt-250 pb-125 print:hidden">
                         <div
                             className={`sticky top-24 flex flex-col items-center gap-3 ${styles.shareRail}`}
                         >
@@ -121,7 +127,8 @@ export default function ContinuousStory({
                         </div>
                     </aside>
                     <article className={`w-full min-w-0 ${READING_MEASURE}`}>
-                        <header className="mb-8 border-b border-nivarana-green/20 pb-6">
+                        <PrintHeader data={data} mediaMeta={mediaMeta} />
+                        <header className="mb-8 border-b border-nivarana-green/20 pb-6 print:hidden">
                             <StoryMeta data={data} />
                             <AudioPlayer
                                 src={getImageURLFromFileName(
@@ -139,8 +146,12 @@ export default function ContinuousStory({
                             />
                         ))}
                         <StoryFootnotes data={data} />
+                        <div className="mt-4">
+                            <PrintButton />
+                        </div>
+                        <PrintLinks links={printLinks} />
                         {/* Side */}
-                        <aside className="mt-10 border-t border-nivarana-green/20 pt-6 text-sm leading-relaxed text-nivarana-charcoal/80">
+                        <aside className="mt-10 border-t border-nivarana-green/20 pt-6 text-sm leading-relaxed text-nivarana-charcoal/80 print:hidden">
                             Follow Nivarana on{" "}
                             <a
                                 className="text-nivarana-blue underline"
@@ -182,7 +193,7 @@ export default function ContinuousStory({
                 </div>
             </div>
             <StoryFooter data={data} />
-            <div className="mx-auto w-full max-w-7xl px-5 md:px-6">
+            <div className="mx-auto w-full max-w-7xl px-5 md:px-6 print:hidden">
                 <Sidebar post={data} />
             </div>
             <ProgressTracker></ProgressTracker>

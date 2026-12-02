@@ -28,7 +28,7 @@ export default function ImageCredit({
 
     return (
         <span
-            className={`${positionClasses} rounded-sm bg-black/65 px-2 py-1 text-right text-[11px] leading-snug text-white shadow-sm [&_a]:underline [&_a]:underline-offset-2 [&_p]:m-0 [&_p]:inline`}
+            className={`image-credit ${positionClasses} rounded-sm bg-black/65 px-2 py-1 text-right text-[11px] leading-snug text-white shadow-sm [&_a]:underline [&_a]:underline-offset-2 [&_p]:m-0 [&_p]:inline`}
         >
             <span className="flex items-start gap-1">
                 <svg

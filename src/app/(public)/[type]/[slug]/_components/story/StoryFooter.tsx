@@ -22,7 +22,7 @@ export default function StoryFooter({
     showComments?: boolean;
 }) {
     return (
-        <>
+        <div className="print:hidden">
             <div className="mx-auto w-full max-w-7xl px-5 md:px-6 mt-12">
                 <div className={`mx-auto w-full ${READING_MEASURE}`}>
                     <PageShare
@@ -38,6 +38,6 @@ export default function StoryFooter({
                     initialCount={data.comments_count}
                 />
             )}
-        </>
+        </div>
     );
 }

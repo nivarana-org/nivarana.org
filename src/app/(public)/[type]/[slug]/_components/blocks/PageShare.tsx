@@ -48,7 +48,7 @@ export default function PageShare({
             ? "flex flex-col items-center gap-3"
             : "flex flex-wrap items-center justify-start gap-2 md:justify-center";
     return (
-        <div className={`${layout} ${className}`.trim()}>
+        <div className={`${layout} ${className} print:hidden`.trim()}>
             <EmailShareButton htmlTitle="Email" url={url}>
                 <ShareIcon>
                     <EmailIcon size={28}></EmailIcon>

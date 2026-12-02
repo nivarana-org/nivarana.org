@@ -39,10 +39,10 @@ export default function StoryMeta({
                     <li className="text-white">
                         {moment(data.created_at).format("MMMM DD, YYYY")}
                     </li>
-                    <li className="flex">
+                    <li className="flex print:hidden">
                         <PageTranslate url={getArticlePublicURL(data)} />
                     </li>
-                    <li>
+                    <li className="print:hidden">
                         <Suspense>
                             <ViewCountUpdateOnly
                                 id={data.id}
@@ -52,7 +52,7 @@ export default function StoryMeta({
                     </li>
                 </ul>
                 {data.tags.length > 0 && (
-                    <ul className="z-10 list-disc pl-5 text-sm text-white">
+                    <ul className="z-10 list-disc pl-5 text-sm text-white print:hidden">
                         {data.tags.map((t) => (
                             <li key={t.id}>
                                 <Link href={`/tag/${t.slug}`}>{t.name}</Link>
@@ -84,17 +84,17 @@ export default function StoryMeta({
                 <li className="text-nivarana-charcoal/70">
                     {moment(data.created_at).format("MMMM DD, YYYY")}
                 </li>
-                <li className="flex items-center">
+                <li className="flex items-center print:hidden">
                     <PageTranslate url={getArticlePublicURL(data)} />
                 </li>
-                <li>
+                <li className="print:hidden">
                     <Suspense>
                         <ViewCountUpdateOnly id={data.id} count={data.views} />
                     </Suspense>
                 </li>
             </ul>
             {data.tags.length > 0 && (
-                <ul className="mt-3 mb-0 flex list-none flex-wrap items-center gap-2 p-0 text-xs">
+                <ul className="mt-3 mb-0 flex list-none flex-wrap items-center gap-2 p-0 text-xs print:hidden">
                     {data.tags.map((t) => (
                         <li key={t.id}>
                             <Link

@@ -142,3 +142,154 @@
 .audio-player.rap-container {
     max-width: 100%;
 }
+
+/*
+  Printing.
+  
+  The printed article is the reading page itself: the site chrome and the
+  interactive parts are hidden, the type is reset to a paper scale, and the
+  link markers and URL list that are hidden on screen appear. The marker and
+  list are generated on the server so that saving as PDF through the browser's
+  print dialog captures them too.
+*/
+.print-link-ref,
+.print-links {
+    display: none;
+}
+
+@media print {
+    @page {
+        margin: 18mm 16mm;
+    }
+
+    html,
+    body {
+        background: #fff !important;
+        color: #000 !important;
+    }
+
+    body {
+        font-size: 12pt;
+        line-height: 1.5;
+    }
+
+    .print-link-ref {
+        display: inline;
+        font-size: 0.7em;
+        line-height: 0;
+        vertical-align: super;
+    }
+
+    .print-links {
+        display: block;
+        margin-top: 2rem;
+        border-top: 1px solid #000;
+        padding-top: 1rem;
+        font-size: 10pt;
+    }
+
+    .print-links li {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .post-content,
+    .post-content p,
+    .post-content li {
+        font-size: 12pt !important;
+        line-height: 1.5 !important;
+    }
+
+    .post-content p {
+        margin-bottom: 0.75em !important;
+        orphans: 3;
+        widows: 3;
+    }
+
+    .post-content h1 {
+        font-size: 18pt !important;
+    }
+
+    .post-content h2 {
+        font-size: 16pt !important;
+    }
+
+    .post-content h3 {
+        font-size: 14pt !important;
+    }
+
+    .post-content h4 {
+        font-size: 13pt !important;
+    }
+
+    .post-content h5,
+    .post-content h6 {
+        font-size: 12pt !important;
+    }
+
+    .post-content h1,
+    .post-content h2,
+    .post-content h3,
+    .post-content h4,
+    .post-content h5,
+    .post-content h6 {
+        break-after: avoid;
+        page-break-after: avoid;
+    }
+
+    .post-content a {
+        color: #000 !important;
+        text-decoration: underline !important;
+    }
+
+    .post-content ul,
+    .post-content ol {
+        margin-left: 1.25rem !important;
+        padding-left: 0 !important;
+    }
+
+    .post-content ul {
+        list-style: disc !important;
+    }
+
+    .post-content ol {
+        list-style: decimal !important;
+    }
+
+    .post-content img {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .zoomed-image-container {
+        display: none !important;
+    }
+
+    figure,
+    table,
+    pre,
+    blockquote {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    /*
+      Image credits are white on black on screen. On paper the background is
+      usually dropped, so they need to become plain dark text.
+    */
+    .image-credit {
+        position: static !important;
+        margin-top: 0.25rem !important;
+        padding: 0 !important;
+        background: transparent !important;
+        color: #000 !important;
+        box-shadow: none !important;
+        text-align: left !important;
+    }
+
+    .image-credit a,
+    .image-credit svg {
+        color: #000 !important;
+    }
+}
+

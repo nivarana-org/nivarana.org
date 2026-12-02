@@ -9,6 +9,7 @@ import {
     getImageFilenameFromSource,
     imageFilenamesFromHtml,
 } from "../../_lib/mediaMeta";
+import { preparePrintableStory } from "../../_lib/print";
 import { getMediaMetaByFilenames } from "../../queries";
 import ContinuousStory from "./ContinuousStory";
 import FlipbookStory from "./flipbook/FlipbookStory";
@@ -65,22 +66,36 @@ export default async function Story({
     }
     const mediaMeta = await getMediaMetaByFilenames([...filenames]);
 
+    /*
+        Only a view that already holds the whole story can be printed. A paged
+        story is printable on its single-page view, never one chapter at a
+        time; a continuous story is always whole. Flipbooks have already
+        returned above and are left alone.
+    */
+    const printable = layout !== PAGED_LAYOUT || chapter === "all";
+    const printableStory = printable ? preparePrintableStory(data) : null;
+    const storyData = printableStory?.data ?? data;
+    const storyChapters = storyData.contents.chapters;
+    const printLinks = printableStory?.links ?? [];
+
     if (layout === PAGED_LAYOUT) {
         return (
             <PagedStory
-                data={data}
-                chapters={chapters}
+                data={storyData}
+                chapters={storyChapters}
                 chapter={chapter}
                 mediaMeta={mediaMeta}
+                printLinks={printLinks}
             />
         );
     }
 
     return (
         <ContinuousStory
-            data={data}
-            chapters={chapters}
+            data={storyData}
+            chapters={storyChapters}
             mediaMeta={mediaMeta}
+            printLinks={printLinks}
         />
     );
 }

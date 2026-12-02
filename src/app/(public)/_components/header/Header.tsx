@@ -124,7 +124,7 @@ export default async function Header() {
     ]);
 
     return (
-        <header className={`${styles.header} shadow-md`}>
+        <header className={`${styles.header} shadow-md print:hidden`}>
             {/* Layer 1: logo and utilities */}
             <div className="border-b border-nivarana-charcoal/20">
                 <div className="container mx-auto flex items-center justify-between gap-4 px-4 py-2.5">

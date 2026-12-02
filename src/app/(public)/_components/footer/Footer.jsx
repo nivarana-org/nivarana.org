@@ -3,7 +3,7 @@ import { NivaranaSocialMedia } from "../social";
 
 const Footer = () => {
     return (
-        <footer>
+        <footer className="print:hidden">
             <div className="p-2 flex flex-col space-x-4 items-center pb-18 justify-evenly bg-nivarana-charcoal text-nivarana-white">
                 <div className="flex flex-col lg:flex-row space-x-4 mb-5">
                     <Link href="/contact" className="p-4">

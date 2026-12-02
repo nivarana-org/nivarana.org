@@ -20,7 +20,7 @@ export default function StoryHero({
     const heroMeta = getMediaMeta(mediaMeta, data.image);
 
     return (
-        <div className="h-dvh relative isolate flex flex-col justify-end overflow-hidden rounded-2xl px-8 pb-80 pt-80 mx-auto mt-24">
+        <div className="h-dvh relative isolate flex flex-col justify-end overflow-hidden rounded-2xl px-8 pb-80 pt-80 mx-auto mt-24 print:hidden">
             <Image
                 src={getImageURLFromFileName(data.image)}
                 alt={heroMeta?.altText?.trim() || data.title}
