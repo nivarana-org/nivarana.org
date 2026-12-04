@@ -24,3 +24,28 @@
     align-items: center;
     justify-content: center;
 }
+
+/* The whole book is scaled as one surface, so a spread zooms in together. */
+.bookStage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    transform-origin: center center;
+    will-change: transform;
+}
+
+/* Sits over the book only while zoomed, so panning never turns a page. */
+.panLayer {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+
+.panLayer:active {
+    cursor: grabbing;
+}
