@@ -446,7 +446,7 @@ export default function FlipbookViewer({
             >
                 {error ? (
                     <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center text-sm text-white/80">
-                        <p>This PDF could not be opened.</p>
+                        <p>This content could not be opened.</p>
                         <p className="text-white/50">{error}</p>
                         <a
                             href={pdf.url}
@@ -454,7 +454,7 @@ export default function FlipbookViewer({
                             rel="noreferrer"
                             className="rounded-full border border-white/30 px-4 py-2 text-white hover:bg-white/10"
                         >
-                            Open the PDF directly
+                            Open the content directly as PDF
                         </a>
                     </div>
                 ) : (
@@ -473,12 +473,12 @@ export default function FlipbookViewer({
                         }}
                         loading={
                             <div className="flex h-full items-center justify-center text-sm text-white/70">
-                                Loading PDF…
+                                Loading the content…
                             </div>
                         }
                         error={
                             <div className="flex h-full items-center justify-center text-sm text-white/70">
-                                Could not load this PDF.
+                                Could not load this content.
                             </div>
                         }
                     >
@@ -564,7 +564,7 @@ export default function FlipbookViewer({
                             </div>
                         ) : (
                             <div className="flex h-full items-center justify-center text-sm text-white/70">
-                                Loading PDF…
+                                Loading the content…
                             </div>
                         )}
                     </Document>

@@ -23,7 +23,7 @@ const FlipbookViewer = dynamic(() => import("./FlipbookViewer"), {
     ssr: false,
     loading: () => (
         <div className="flex h-full items-center justify-center text-sm text-white/70">
-            Loading the flipbook…
+            Loading the content…
         </div>
     ),
 });
@@ -87,145 +87,155 @@ function Toolbar({
         <div
             className={
                 fullscreen
-                    ? "relative flex shrink-0 flex-wrap items-center gap-1 border-b border-white/10 px-2 py-2 sm:gap-2 sm:px-4"
-                    : "relative flex shrink-0 flex-wrap items-center gap-1 border-b border-white/10 px-2 py-2 sm:gap-2 sm:px-3"
+                    ? "relative flex shrink-0 flex-col gap-1 border-b border-white/10 px-2 py-2 sm:flex-row sm:items-center sm:gap-2 sm:px-4"
+                    : "relative flex shrink-0 flex-col gap-1 border-b border-white/10 px-2 py-2 sm:flex-row sm:items-center sm:gap-2 sm:px-3"
             }
         >
-            {fullscreen ? (
-                <button
-                    type="button"
-                    className={barButton}
-                    onClick={onClose}
-                    aria-label="Close full screen"
-                    title="Close full screen"
-                >
-                    <CloseIcon />
-                </button>
-            ) : null}
-
-            <p className="min-w-0 grow truncate text-sm font-medium sm:text-base">
-                {title}
-                {activePdf && pdfs.length > 1 ? ` — ${chapterTitle}` : ""}
-            </p>
-
-            {pdfs.length > 1 ? (
-                <label className="flex shrink-0 items-center gap-2 text-xs text-white/80">
-                    <span className="sr-only">Chapter</span>
-                    <select
-                        value={currentChapter}
-                        onChange={(event) =>
-                            onChangeChapter(event.target.value)
-                        }
-                        className="h-9 max-w-40 rounded-full border border-white/20 bg-nivarana-charcoal px-3 text-sm text-white"
-                        aria-label="Chapter"
+            <div className="flex min-w-0 items-center gap-2 sm:flex-1">
+                {fullscreen ? (
+                    <button
+                        type="button"
+                        className={barButton}
+                        onClick={onClose}
+                        aria-label="Close full screen"
+                        title="Close full screen"
                     >
-                        {pdfs.map((pdf, index) => (
-                            <option key={pdf.url} value={index}>
-                                {pdf.title}
-                            </option>
-                        ))}
-                    </select>
-                </label>
-            ) : null}
+                        <CloseIcon />
+                    </button>
+                ) : null}
 
-            <button
-                type="button"
-                className={shareOpen ? barButtonActive : barButton}
-                onClick={onToggleShare}
-                aria-label="Share this page"
-                aria-pressed={shareOpen}
-                title="Share"
-            >
-                <ShareIcon />
-            </button>
+                <p className="min-w-0 flex-1 truncate text-sm font-medium sm:text-base">
+                    {title}
+                    {activePdf && pdfs.length > 1 ? ` — ${chapterTitle}` : ""}
+                </p>
+            </div>
 
-            {activePdf ? (
-                <a
-                    className={barButton}
-                    href={activePdf.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label="Open the PDF in a new tab"
-                    title="Open PDF"
+            <div className="flex flex-wrap items-center gap-1 sm:gap-2">
+                {pdfs.length > 1 ? (
+                    <label className="flex shrink-0 items-center gap-2 text-xs text-white/80">
+                        <span className="sr-only">Chapter</span>
+                        <select
+                            value={currentChapter}
+                            onChange={(event) =>
+                                onChangeChapter(event.target.value)
+                            }
+                            className="h-9 max-w-32 rounded-full border border-white/20 bg-nivarana-charcoal px-3 text-sm text-white sm:max-w-40"
+                            aria-label="Chapter"
+                        >
+                            {pdfs.map((pdf, index) => (
+                                <option key={pdf.url} value={index}>
+                                    {pdf.title}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                ) : null}
+
+                <button
+                    type="button"
+                    className={shareOpen ? barButtonActive : barButton}
+                    onClick={onToggleShare}
+                    aria-label="Share this page"
+                    aria-pressed={shareOpen}
+                    title="Share"
                 >
-                    <PdfIcon />
-                </a>
-            ) : null}
+                    <ShareIcon />
+                </button>
 
-            <button
-                type="button"
-                className={barButton}
-                onClick={onToggleMute}
-                aria-label={
-                    muted
-                        ? "Unmute the page turn sound"
-                        : "Mute the page turn sound"
-                }
-                aria-pressed={muted}
-                title={muted ? "Unmute page turns" : "Mute page turns"}
-            >
-                {muted ? <MuteIcon /> : <VolumeIcon />}
-            </button>
+                {activePdf ? (
+                    <a
+                        className={barButton}
+                        href={activePdf.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label="Open the content as PDF in a new tab"
+                        title="Open content"
+                    >
+                        <PdfIcon />
+                    </a>
+                ) : null}
 
-            <button
-                type="button"
-                className={barButton}
-                onClick={onZoomOut}
-                disabled={zoom <= MIN_ZOOM}
-                aria-label="Zoom out"
-                title="Zoom out"
-            >
-                <ZoomOutIcon />
-            </button>
-            <button
-                type="button"
-                className={zoomButton}
-                onClick={onResetZoom}
-                aria-label="Reset zoom to 100 percent"
-                title="Reset zoom"
-            >
-                {Math.round(zoom * 100)}%
-            </button>
-            <button
-                type="button"
-                className={barButton}
-                onClick={onZoomIn}
-                disabled={zoom >= MAX_ZOOM}
-                aria-label="Zoom in"
-                title="Zoom in"
-            >
-                <ZoomInIcon />
-            </button>
-
-            {fullscreen ? (
                 <button
                     type="button"
                     className={barButton}
-                    onClick={onToggleNativeFullscreen}
+                    onClick={onToggleMute}
                     aria-label={
-                        nativeFullscreen
-                            ? "Exit browser full screen"
-                            : "Enter browser full screen"
+                        muted
+                            ? "Unmute the page turn sound"
+                            : "Mute the page turn sound"
                     }
-                    title={
-                        nativeFullscreen
-                            ? "Exit browser full screen"
-                            : "Browser full screen"
-                    }
+                    aria-pressed={muted}
+                    title={muted ? "Unmute page turns" : "Mute page turns"}
                 >
-                    {nativeFullscreen ? <CompressIcon /> : <ExpandIcon />}
+                    {muted ? <MuteIcon /> : <VolumeIcon />}
                 </button>
-            ) : (
-                <button
-                    type="button"
-                    className={barButton}
-                    onClick={onOpenFullscreen}
-                    aria-label="Open full screen"
-                    title="Open full screen"
+
+                <div
+                    role="group"
+                    aria-label="Zoom controls"
+                    className="flex shrink-0 items-center gap-1"
                 >
-                    <ExpandIcon />
-                </button>
-            )}
+                    <button
+                        type="button"
+                        className={barButton}
+                        onClick={onZoomOut}
+                        disabled={zoom <= MIN_ZOOM}
+                        aria-label="Zoom out"
+                        title="Zoom out"
+                    >
+                        <ZoomOutIcon />
+                    </button>
+                    <button
+                        type="button"
+                        className={zoomButton}
+                        onClick={onResetZoom}
+                        aria-label="Reset zoom to 100 percent"
+                        title="Reset zoom"
+                    >
+                        {Math.round(zoom * 100)}%
+                    </button>
+                    <button
+                        type="button"
+                        className={barButton}
+                        onClick={onZoomIn}
+                        disabled={zoom >= MAX_ZOOM}
+                        aria-label="Zoom in"
+                        title="Zoom in"
+                    >
+                        <ZoomInIcon />
+                    </button>
+                </div>
+
+                {fullscreen ? (
+                    <button
+                        type="button"
+                        className={barButton}
+                        onClick={onToggleNativeFullscreen}
+                        aria-label={
+                            nativeFullscreen
+                                ? "Exit browser full screen"
+                                : "Enter browser full screen"
+                        }
+                        title={
+                            nativeFullscreen
+                                ? "Exit browser full screen"
+                                : "Browser full screen"
+                        }
+                    >
+                        {nativeFullscreen ? <CompressIcon /> : <ExpandIcon />}
+                    </button>
+                ) : (
+                    <button
+                        type="button"
+                        className={barButton}
+                        onClick={onOpenFullscreen}
+                        aria-label="Open full screen"
+                        title="Open full screen"
+                    >
+                        <ExpandIcon />
+                    </button>
+                )}
+            </div>
 
             {shareOpen ? (
                 <div className="absolute top-full right-2 z-30 mt-1 max-w-[calc(100vw-1.5rem)] rounded-xl bg-white p-2 text-nivarana-charcoal shadow-2xl">
