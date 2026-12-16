@@ -1,5 +1,17 @@
 import { imageConfig } from "./src/config/images.mjs";
 
+const readPositiveNumber = (value) => {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
+};
+
+const uploadMaxImageMb =
+    readPositiveNumber(process.env.UPLOAD_MAX_IMAGE_MB) ?? 10;
+const uploadMaxDocumentMb =
+    readPositiveNumber(process.env.UPLOAD_MAX_DOCUMENT_MB) ?? 25;
+const proxyClientMaxBodySizeMb =
+    Math.max(uploadMaxImageMb, uploadMaxDocumentMb) + 1;
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     allowedDevOrigins: [
@@ -8,6 +20,9 @@ const nextConfig = {
     ],
     experimental: {
         inlineCss: true,
+        // Must be >= the largest upload limit because proxy buffers request bodies.
+        // +1 MB leaves room for multipart/form-data overhead.
+        proxyClientMaxBodySize: `${proxyClientMaxBodySizeMb}mb`,
     },
     async redirects() {
         return [

@@ -9,6 +9,18 @@ import { getImageURLFromFileName } from "@/utils/paths";
 
 import { toMediaItem } from "../_lib/serialize";
 
+const readPositiveNumber = (value: string | undefined) => {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
+};
+
+const IMAGE_UPLOAD_MAX_MB =
+    readPositiveNumber(process.env.UPLOAD_MAX_IMAGE_MB) ?? 10;
+const DOCUMENT_UPLOAD_MAX_MB =
+    readPositiveNumber(process.env.UPLOAD_MAX_DOCUMENT_MB) ?? 25;
+const IMAGE_UPLOAD_MAX_BYTES = IMAGE_UPLOAD_MAX_MB * 1024 * 1024;
+const DOCUMENT_UPLOAD_MAX_BYTES = DOCUMENT_UPLOAD_MAX_MB * 1024 * 1024;
+
 export const POST = async (req: NextRequest) => {
     if ((await getRole()) !== "admin") {
         return NextResponse.json(
@@ -31,6 +43,21 @@ export const POST = async (req: NextRequest) => {
         return NextResponse.json(
             { error: `Unsupported media file: ${file.name}` },
             { status: 400 },
+        );
+    }
+
+    const maxBytes =
+        mediaType.type === "document"
+            ? DOCUMENT_UPLOAD_MAX_BYTES
+            : IMAGE_UPLOAD_MAX_BYTES;
+    const maxMb =
+        mediaType.type === "document"
+            ? DOCUMENT_UPLOAD_MAX_MB
+            : IMAGE_UPLOAD_MAX_MB;
+    if (file.size > maxBytes) {
+        return NextResponse.json(
+            { error: `File too large. Maximum allowed size is ${maxMb} MB.` },
+            { status: 413 },
         );
     }
 
