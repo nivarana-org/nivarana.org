@@ -1,20 +1,60 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import { getYouTubeId } from "../../_lib/youtube";
-interface BannerData {
-    "banner.live": string | null;
-    "banner.heading": string | null;
-    "banner.content.head": string | null;
-    "banner.content.foot": string | null;
-    "banner.date": string | null;
-}
+import { getArticleSlug, getImageURLFromFileName } from "@/utils/paths";
+
+type BannerPost = {
+    id: number;
+    title: string;
+    slug: string;
+    image: string | null;
+    intro: string | null;
+    published_at: string | Date | null;
+    category: { slug: string; name: string };
+    authors: Array<{ id?: number; slug: string; name: string }>;
+};
+
+type BannerPayload =
+    | { type: "none"; date: string | null }
+    | {
+          type: "youtube";
+          date: string | null;
+          heading: string;
+          contentHead: string;
+          contentFoot: string;
+          youtubeId: string;
+          live: string | null;
+      }
+    | {
+          type: "featured_post";
+          date: string | null;
+          heading: string;
+          contentHead: string;
+          contentFoot: string;
+          post: BannerPost | null;
+      };
 
 const POLL_INTERVAL = 60_000;
 const LS_KEY = "bannerMinimized";
 
+function isRenderableBanner(
+    banner: BannerPayload | null,
+): banner is Exclude<BannerPayload, { type: "none" }> {
+    if (!banner || banner.type === "none") return false;
+    if (banner.type === "youtube") return Boolean(banner.youtubeId);
+    if (banner.type === "featured_post") return Boolean(banner.post);
+    return false;
+}
+
+function getMinimizeLabel(banner: Exclude<BannerPayload, { type: "none" }>) {
+    if (banner.heading) return banner.heading;
+    return banner.type === "youtube" ? "Watch live" : "Read featured";
+}
+
 export default function Banner() {
-    const [banner, setBanner] = useState<BannerData | null>(null);
+    const [banner, setBanner] = useState<BannerPayload | null>(null);
     const [storedDate] = useState(() => {
         if (typeof window === "undefined") return null;
         return localStorage.getItem(LS_KEY);
@@ -32,7 +72,7 @@ export default function Banner() {
                     cache: "no-store",
                 });
                 if (!response.ok) return;
-                const data = (await response.json()) as BannerData;
+                const data = (await response.json()) as BannerPayload;
                 if (active) setBanner(data);
             } catch (err) {
                 console.error(err);
@@ -54,12 +94,11 @@ export default function Banner() {
         };
     }, [minimized]);
 
-    const videoId = getYouTubeId(banner?.["banner.live"]);
-    if (!videoId || minimized === null) return null;
+    if (!isRenderableBanner(banner) || minimized === null) return null;
 
-    const heading = banner?.["banner.heading"] ?? "";
-    const contentHead = banner?.["banner.content.head"] ?? "";
-    const contentFoot = banner?.["banner.content.foot"] ?? "";
+    const heading = banner.heading ?? "";
+    const contentHead = banner.contentHead ?? "";
+    const contentFoot = banner.contentFoot ?? "";
 
     if (minimized) {
         return (
@@ -71,7 +110,7 @@ export default function Banner() {
                 }}
                 className="fixed bottom-4 left-4 z-9999 rounded-full bg-nivarana-blue px-5 py-3 text-sm font-medium text-white shadow-lg hover:opacity-90 print:hidden"
             >
-                {heading || "Watch live"}
+                {getMinimizeLabel(banner)}
             </button>
         );
     }
@@ -115,15 +154,19 @@ export default function Banner() {
                     />
                 )}
 
-                <div className="relative w-full overflow-hidden rounded-md pt-[56.25%]">
-                    <iframe
-                        className="absolute inset-0 h-full w-full"
-                        src={`https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1`}
-                        title={heading || "Live video"}
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        allowFullScreen
-                    />
-                </div>
+                {banner.type === "youtube" ? (
+                    <div className="relative w-full overflow-hidden rounded-md pt-[56.25%]">
+                        <iframe
+                            className="absolute inset-0 h-full w-full"
+                            src={`https://www.youtube.com/embed/${banner.youtubeId}?autoplay=1&mute=1`}
+                            title={heading || "Live video"}
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowFullScreen
+                        />
+                    </div>
+                ) : banner.post ? (
+                    <FeaturedPostBanner post={banner.post} />
+                ) : null}
 
                 {contentFoot && (
                     <div
@@ -136,14 +179,71 @@ export default function Banner() {
     );
 }
 
+function FeaturedPostBanner({ post }: { post: BannerPost }) {
+    const href = getArticleSlug({
+        category: post.category,
+        slug: post.slug,
+    });
+
+    return (
+        <div className="overflow-hidden rounded-md border bg-gray-50">
+            <div className="grid grid-cols-1 md:grid-cols-2">
+                {post.image ? (
+                    <Link href={href} className="block">
+                        <div className="relative min-h-56 h-full w-full">
+                            <Image
+                                src={getImageURLFromFileName(post.image)}
+                                alt={post.title}
+                                fill
+                                sizes="(max-width: 768px) 100vw, 50vw"
+                                className="object-cover"
+                            />
+                        </div>
+                    </Link>
+                ) : null}
+                <div className="p-5">
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-gray-500">
+                        Featured post
+                    </p>
+                    <Link href={href} className="block">
+                        <h3 className="text-2xl font-bold leading-tight text-gray-900 hover:underline">
+                            {post.title}
+                        </h3>
+                    </Link>
+                    {post.intro && (
+                        <p className="mt-3 text-sm leading-relaxed text-gray-700">
+                            {post.intro}
+                        </p>
+                    )}
+                    {post.authors?.length > 0 && (
+                        <p className="mt-3 text-xs text-gray-600">
+                            By {post.authors.map((a) => a.name).join(", ")}
+                        </p>
+                    )}
+                    <div className="mt-5">
+                        <Link
+                            href={href}
+                            className="inline-flex items-center rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-black"
+                        >
+                            Read post
+                            <span aria-hidden="true" className="ml-2">
+                                →
+                            </span>
+                        </Link>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
 function computeMinimized(
-    banner: BannerData | null,
+    banner: BannerPayload | null,
     storedDate: string | null,
 ): boolean | null {
     if (!banner) return null;
-    const videoId = getYouTubeId(banner["banner.live"]);
-    if (!videoId) return null;
-    const bannerDate = banner["banner.date"] ?? null;
+    if (!isRenderableBanner(banner)) return null;
+    const bannerDate = banner.date ?? null;
     if (!bannerDate || !storedDate || storedDate < bannerDate) return false;
     return true;
 }

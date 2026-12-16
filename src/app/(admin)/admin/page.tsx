@@ -106,6 +106,10 @@ export default async function Page() {
                     name="Redirects"
                     link="/admin/redirects"
                 ></DashboardItem>
+                <DashboardItem
+                    name="Settings"
+                    link="/admin/settings"
+                ></DashboardItem>
             </div>
             <h2 className="mb-4 text-4xl">Actions</h2>
             <div className="p2 flex gap-2">
