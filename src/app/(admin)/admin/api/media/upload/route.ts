@@ -29,7 +29,19 @@ export const POST = async (req: NextRequest) => {
         );
     }
 
-    const formData = await req.formData();
+    let formData: FormData;
+    try {
+        formData = await req.formData();
+    } catch (error) {
+        console.error("Could not parse upload form data", error);
+        return NextResponse.json(
+            {
+                error: "Upload failed. The file may be too large or the upload was incomplete.",
+            },
+            { status: 413 },
+        );
+    }
+
     const file = formData.get("file");
     if (!file || !(file instanceof File)) {
         return NextResponse.json(
