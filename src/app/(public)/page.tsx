@@ -3,15 +3,33 @@ import { getArticleSlug, getImageURLFromFileName } from "@/utils/paths";
 import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition } from "react";
-import { getOverview } from "./queries";
+import { getFeaturedPost, getOverview } from "./queries";
 import AuthorsAndPublishedTime from "./_components/AuthorsAndPublishedTime";
 
 export default async function Home() {
-    const categories = await getOverview();
+    const [categories, featured] = await Promise.all([
+        getOverview(),
+        getFeaturedPost(),
+    ]);
+
+    const visibleCategories = featured
+        ? categories
+              .map((c) => ({
+                  ...c,
+                  articles: c.articles.filter((a) => a.id !== featured.id),
+              }))
+              .filter((c) => c.articles.length > 0)
+        : categories;
+
     return (
         <div className="max-w-7xl mx-auto py-8 px-4">
+            {featured && (
+                <div className="mb-12">
+                    <FeaturedStory article={featured} />
+                </div>
+            )}
             <div className="flex flex-col gap-12">
-                {categories.map((c) => (
+                {visibleCategories.map((c) => (
                     <Category key={c.slug} c={c}></Category>
                 ))}
             </div>
@@ -21,13 +39,14 @@ export default async function Home() {
 }
 
 type Article = {
+    id: number;
     slug: string;
     image: string;
     title: string;
     category: ArticleCategory;
     authors: ArticleAuthor[];
     intro: string;
-    published_at: string;
+    published_at: string | Date;
 };
 
 type ArticleCategory = {
@@ -48,6 +67,69 @@ type CategoryProp = {
         articles: Article[];
     };
 };
+
+async function FeaturedStory({ article }: { article: Article }) {
+    const href = getArticleSlug({
+        category: article.category,
+        slug: article.slug,
+    });
+
+    return (
+        <section className="group overflow-hidden rounded-xl bg-white shadow-md hover:shadow-lg transition-shadow duration-200">
+            <div className="grid grid-cols-1 lg:grid-cols-2">
+                <Link href={href} className="block">
+                    <ViewTransition name={`page-lead-image-${article.slug}`}>
+                        <div className="relative min-h-72 h-full w-full pt-[65%] lg:pt-0 lg:min-h-[28rem]">
+                            <Image
+                                src={getImageURLFromFileName(article.image)}
+                                alt={article.title}
+                                fill
+                                priority
+                                sizes="(max-width: 1024px) 100vw, 50vw"
+                                className="object-cover transition-transform duration-300 ease-in-out group-hover:scale-105"
+                            />
+                        </div>
+                    </ViewTransition>
+                </Link>
+
+                <div className="flex flex-col justify-center p-6 md:p-10">
+                    <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-gray-500">
+                        Featured
+                    </p>
+                    <Link href={href} className="block">
+                        <ViewTransition name={`page-title-${article.slug}`}>
+                            <h2 className="text-3xl md:text-4xl xl:text-5xl font-bold leading-tight text-gray-900 transition-colors duration-200 group-hover:text-black">
+                                {article.title}
+                            </h2>
+                        </ViewTransition>
+                    </Link>
+                    {article.intro && (
+                        <p className="mt-4 text-base md:text-lg text-gray-700 leading-relaxed md:line-clamp-5">
+                            {article.intro}
+                        </p>
+                    )}
+                    <div className="mt-4 text-sm">
+                        <AuthorsAndPublishedTime
+                            authors={article.authors}
+                            published_at={article.published_at}
+                        />
+                    </div>
+                    <div className="mt-8">
+                        <Link
+                            href={href}
+                            className="inline-flex items-center rounded-md bg-gray-900 px-5 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-black"
+                        >
+                            Read story
+                            <span aria-hidden="true" className="ml-2">
+                                →
+                            </span>
+                        </Link>
+                    </div>
+                </div>
+            </div>
+        </section>
+    );
+}
 
 async function Category({ c }: CategoryProp) {
     return (

@@ -1,11 +1,24 @@
 import { headers } from "next/headers";
 
 import { getActiveSubscriptionByUserId } from "@/data/subscriptions";
+import { getPost } from "@/data/queries";
+import { getSettings } from "@/data/settings";
 import { auth } from "@/utils/auth";
 
 export { getCategories } from "@/data/categories";
 export { getOverview } from "@/data/queries";
 export { getTagCloud } from "@/data/tags";
+
+export const getFeaturedPost = async () => {
+    const { featured } = await getSettings("featured");
+    const id = Number(featured);
+    if (!Number.isInteger(id) || id <= 0) {
+        return null;
+    }
+
+    const post = await getPost({ id });
+    return post ?? null;
+};
 
 /**
  * The name to greet an active subscriber with in the header, or null for

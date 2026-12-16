@@ -8,7 +8,7 @@ type Author = {
 };
 type Prop = {
     authors: Author[];
-    published_at: string;
+    published_at: string | Date;
 };
 export default function AuthorsAndPublishedTime({
     authors,
