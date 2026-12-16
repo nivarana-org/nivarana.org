@@ -47,6 +47,9 @@ export default function MediaGrid({
                         sx={{
                             border: 3,
                             borderColor: selected ? "primary.main" : "divider",
+                            bgcolor: selected
+                                ? "action.selected"
+                                : "background.paper",
                             borderRadius: 1,
                             cursor: onSelect ? "pointer" : "default",
                             p: 1,

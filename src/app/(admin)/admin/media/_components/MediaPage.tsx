@@ -15,6 +15,7 @@ import {
 import { MEDIA_TYPES } from "@/types/media";
 import type { MediaItem, MediaType } from "@/types/media";
 
+import MediaEditDialog from "@/app/(admin)/_components/media/MediaEditDialog";
 import MediaUploadButton from "@/app/(admin)/_components/media/MediaUploadButton";
 import { useMediaLibrary } from "@/app/(admin)/_components/media/useMediaLibrary";
 
@@ -37,6 +38,7 @@ export default function MediaPage() {
     const [typeFilter, setTypeFilter] = useState<"all" | MediaType>("all");
     const [authorFilter, setAuthorFilter] = useState("all");
     const [page, setPage] = useState(1);
+    const [editing, setEditing] = useState<MediaItem | null>(null);
 
     const filteredMedia = useMemo(() => {
         const search = query.trim().toLowerCase();
@@ -121,6 +123,7 @@ export default function MediaPage() {
                         onUploaded={(item) => {
                             prependMedia(item);
                             resetPage();
+                            setEditing(item);
                         }}
                     />
                 </Box>
@@ -204,6 +207,13 @@ export default function MediaPage() {
                     sx={{ alignSelf: "center" }}
                 />
             ) : null}
+            <MediaEditDialog
+                media={editing}
+                authors={authors}
+                open={Boolean(editing)}
+                onClose={() => setEditing(null)}
+                onSaved={replaceMedia}
+            />
         </Box>
     );
 }

@@ -131,7 +131,8 @@ export default function MediaPicker({
                         onSelect={select}
                         onUploaded={(item) => {
                             prependMedia(item);
-                            select(item);
+                            setSelected(item.filename);
+                            onChange(item.filename);
                         }}
                         onUpdated={replaceMedia}
                         onDeleted={(item) => {

@@ -48,6 +48,11 @@ export default function MediaLibrary({
     const [editing, setEditing] = useState<MediaItem | null>(null);
     const [deleting, setDeleting] = useState<MediaItem | null>(null);
 
+    const handleUploaded = (item: MediaItem) => {
+        onUploaded(item);
+        setEditing(item);
+    };
+
     return (
         <Box
             sx={{
@@ -76,7 +81,7 @@ export default function MediaLibrary({
                 <MediaUploadButton
                     accept={accept}
                     label={uploadLabel}
-                    onUploaded={onUploaded}
+                    onUploaded={handleUploaded}
                 />
             </Box>
             {error ? <Box color="error.main">{error}</Box> : null}
