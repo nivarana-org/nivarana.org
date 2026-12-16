@@ -142,19 +142,6 @@ function Toolbar({
                     <ShareIcon />
                 </button>
 
-                {activePdf ? (
-                    <a
-                        className={barButton}
-                        href={activePdf.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label="Open the content as PDF in a new tab"
-                        title="Open content"
-                    >
-                        <PdfIcon />
-                    </a>
-                ) : null}
-
                 <button
                     type="button"
                     className={barButton}
