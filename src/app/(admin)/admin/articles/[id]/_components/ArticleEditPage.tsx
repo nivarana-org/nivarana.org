@@ -458,6 +458,39 @@ export default function ArticleEditPage({
                     ></MediaPicker>
                 </FormControl>
 
+                <FormControl fullWidth>
+                    <InputLabel htmlFor="layout-select" className="font-bold">
+                        Layout
+                    </InputLabel>
+                    <Select
+                        id="layout-select"
+                        value={layout}
+                        onChange={handleLayoutChange}
+                        label="Layout"
+                        displayEmpty
+                        required
+                        renderValue={(selected) =>
+                            layoutLabels[selected as PostLayout] ?? selected
+                        }
+                    >
+                        <MenuItem value={CONTINUOUS_LAYOUT}>
+                            {layoutLabels[CONTINUOUS_LAYOUT]}
+                        </MenuItem>
+                        <MenuItem value={PAGED_LAYOUT}>
+                            {layoutLabels[PAGED_LAYOUT]}
+                        </MenuItem>
+                        <MenuItem value={FLIPBOOK_LAYOUT}>
+                            {layoutLabels[FLIPBOOK_LAYOUT]}
+                        </MenuItem>
+                    </Select>
+                    <p className="text-xs text-gray-600 mt-1">
+                        A story with one chapter reads as an article, a story
+                        with several reads as a photo essay. Choose a layout to
+                        override that. A flipbook reads a PDF per chapter in a
+                        page-turning viewer.
+                    </p>
+                </FormControl>
+
                 {layout === FLIPBOOK_LAYOUT ? (
                     <FlipbookEditor
                         chapters={chapters}
@@ -501,39 +534,6 @@ export default function ArticleEditPage({
                         </Button>
                     </div>
                 )}
-
-                <FormControl fullWidth>
-                    <InputLabel htmlFor="layout-select" className="font-bold">
-                        Layout
-                    </InputLabel>
-                    <Select
-                        id="layout-select"
-                        value={layout}
-                        onChange={handleLayoutChange}
-                        label="Layout"
-                        displayEmpty
-                        required
-                        renderValue={(selected) =>
-                            layoutLabels[selected as PostLayout] ?? selected
-                        }
-                    >
-                        <MenuItem value={CONTINUOUS_LAYOUT}>
-                            {layoutLabels[CONTINUOUS_LAYOUT]}
-                        </MenuItem>
-                        <MenuItem value={PAGED_LAYOUT}>
-                            {layoutLabels[PAGED_LAYOUT]}
-                        </MenuItem>
-                        <MenuItem value={FLIPBOOK_LAYOUT}>
-                            {layoutLabels[FLIPBOOK_LAYOUT]}
-                        </MenuItem>
-                    </Select>
-                    <p className="text-xs text-gray-600 mt-1">
-                        A story with one chapter reads as an article, a story
-                        with several reads as a photo essay. Choose a layout to
-                        override that. A flipbook reads a PDF per chapter in a
-                        page-turning viewer.
-                    </p>
-                </FormControl>
 
                 <FormControl fullWidth>
                     <InputLabel htmlFor="language-select" className="font-bold">
