@@ -16,6 +16,15 @@ type SettingRow = { key: string; value: string | null };
 
 type BannerType = "none" | "youtube" | "featured_post";
 
+type StorePoster = {
+    id: string;
+    title: string;
+    description: string;
+    imagePaths: string[];
+    sizes: string[];
+    [key: string]: unknown;
+};
+
 const today = () => new Date().toISOString().split("T")[0];
 
 function normalizeBannerType(value: string | null | undefined): BannerType {
@@ -31,6 +40,49 @@ function inferBannerType(settings: Record<string, string | null>): BannerType {
     // Back-compat: if a live value exists, treat as youtube.
     if (settings["banner.live"]) return "youtube";
     return "none";
+}
+
+function asString(value: unknown, fallback = ""): string {
+    return typeof value === "string" ? value : fallback;
+}
+
+function asStringArray(value: unknown): string[] {
+    if (!Array.isArray(value)) return [];
+    return value.filter((v): v is string => typeof v === "string");
+}
+
+function parseStorePosters(raw: string | null): StorePoster[] {
+    if (!raw) return [];
+    try {
+        const parsed = JSON.parse(raw) as unknown;
+        if (!Array.isArray(parsed)) return [];
+        return parsed.map((item, index) => {
+            const obj =
+                item && typeof item === "object"
+                    ? (item as Record<string, unknown>)
+                    : {};
+            return {
+                ...obj,
+                id: asString(obj.id, `poster-${index + 1}`),
+                title: asString(obj.title),
+                description: asString(obj.description),
+                imagePaths: asStringArray(obj.imagePaths),
+                sizes: asStringArray(obj.sizes),
+            };
+        });
+    } catch {
+        return [];
+    }
+}
+
+function emptyPoster(index: number): StorePoster {
+    return {
+        id: `poster-${index + 1}`,
+        title: "",
+        description: "",
+        imagePaths: [""],
+        sizes: ["A4"],
+    };
 }
 
 export default function SettingsEditor({
@@ -74,16 +126,9 @@ export default function SettingsEditor({
     const [storeRazorpayUrl, setStoreRazorpayUrl] = useState(
         settings["store.razorpay_url"] ?? "",
     );
-    const [storePosters, setStorePosters] = useState(() => {
-        const raw = settings["store.posters"];
-        if (!raw) return "[]";
-        try {
-            // Pretty-print if it's JSON.
-            return JSON.stringify(JSON.parse(raw), null, 2);
-        } catch {
-            return raw;
-        }
-    });
+    const [storePosters, setStorePosters] = useState<StorePoster[]>(() =>
+        parseStorePosters(settings["store.posters"]),
+    );
 
     const postOptions = useMemo(
         () =>
@@ -94,6 +139,66 @@ export default function SettingsEditor({
             }),
         [posts],
     );
+
+    const updatePoster = (index: number, patch: Partial<StorePoster>) => {
+        setStorePosters((prev) =>
+            prev.map((p, i) => (i === index ? { ...p, ...patch } : p)),
+        );
+    };
+
+    const updatePosterImagePath = (
+        posterIndex: number,
+        imageIndex: number,
+        value: string,
+    ) => {
+        setStorePosters((prev) =>
+            prev.map((p, i) => {
+                if (i !== posterIndex) return p;
+                const imagePaths = [...p.imagePaths];
+                imagePaths[imageIndex] = value;
+                return { ...p, imagePaths };
+            }),
+        );
+    };
+
+    const addPosterImagePath = (posterIndex: number) => {
+        setStorePosters((prev) =>
+            prev.map((p, i) =>
+                i === posterIndex
+                    ? { ...p, imagePaths: [...p.imagePaths, ""] }
+                    : p,
+            ),
+        );
+    };
+
+    const removePosterImagePath = (posterIndex: number, imageIndex: number) => {
+        setStorePosters((prev) =>
+            prev.map((p, i) => {
+                if (i !== posterIndex) return p;
+                const next = p.imagePaths.filter((_, j) => j !== imageIndex);
+                return { ...p, imagePaths: next.length > 0 ? next : [""] };
+            }),
+        );
+    };
+
+    const movePoster = (index: number, direction: -1 | 1) => {
+        setStorePosters((prev) => {
+            const next = [...prev];
+            const target = index + direction;
+            if (target < 0 || target >= next.length) return prev;
+            const [item] = next.splice(index, 1);
+            next.splice(target, 0, item);
+            return next;
+        });
+    };
+
+    const removePoster = (index: number) => {
+        setStorePosters((prev) => prev.filter((_, i) => i !== index));
+    };
+
+    const addPoster = () => {
+        setStorePosters((prev) => [...prev, emptyPoster(prev.length)]);
+    };
 
     const onSubmit = (formData: FormData) => {
         setMessage(null);
@@ -108,7 +213,16 @@ export default function SettingsEditor({
         formData.set("banner.date", bannerDate);
         formData.set("store.enabled", storeEnabled ? "1" : "0");
         formData.set("store.razorpay_url", storeRazorpayUrl);
-        formData.set("store.posters", storePosters);
+
+        const cleanedPosters = storePosters.map((poster) => ({
+            ...poster,
+            id: poster.id.trim(),
+            title: poster.title.trim(),
+            description: poster.description.trim(),
+            imagePaths: poster.imagePaths.map((p) => p.trim()).filter(Boolean),
+            sizes: poster.sizes.map((s) => s.trim()).filter(Boolean),
+        }));
+        formData.set("store.posters", JSON.stringify(cleanedPosters));
 
         startTransition(async () => {
             const result = await saveSettingsAction(formData);
@@ -358,12 +472,17 @@ export default function SettingsEditor({
             </section>
 
             <section className="rounded-lg border bg-white p-5 shadow-sm">
-                <h2 className="text-xl font-semibold">Store</h2>
-                <p className="mt-1 text-sm text-gray-600">
-                    Settings used by the public store page.
-                </p>
+                <div className="flex items-start justify-between gap-4">
+                    <div>
+                        <h2 className="text-xl font-semibold">Store</h2>
+                        <p className="mt-1 text-sm text-gray-600">
+                            Settings used by the public store page. Posters are
+                            saved as JSON in <code>store.posters</code>.
+                        </p>
+                    </div>
+                </div>
 
-                <div className="mt-4 grid gap-4 max-w-3xl">
+                <div className="mt-4 grid gap-4 max-w-4xl">
                     <label className="flex items-center gap-2 text-sm font-medium">
                         <input
                             type="checkbox"
@@ -394,25 +513,213 @@ export default function SettingsEditor({
                     </div>
 
                     <div>
-                        <label
-                            className="mb-1 block text-sm font-medium"
-                            htmlFor="store.posters"
-                        >
-                            Posters JSON (<code>store.posters</code>)
-                        </label>
-                        <textarea
-                            id="store.posters"
-                            name="store.posters"
-                            value={storePosters}
-                            onChange={(e) => setStorePosters(e.target.value)}
-                            className="w-full rounded border px-3 py-2 font-mono text-sm"
-                            rows={10}
-                            placeholder='[{"id":"poster-1","title":"...","description":"...","imagePaths":["..."],"sizes":["A4"]}]'
-                        />
-                        <p className="mt-1 text-xs text-gray-500">
-                            Must be a JSON array of poster objects (id, title,
-                            description, imagePaths, sizes).
-                        </p>
+                        <div className="mb-3 flex items-center justify-between gap-3">
+                            <div>
+                                <h3 className="text-sm font-medium">Posters</h3>
+                                <p className="text-xs text-gray-500">
+                                    Each poster has an id, title, description,
+                                    image paths, and sizes.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={addPoster}
+                                className="rounded border px-3 py-2 text-sm hover:bg-gray-50"
+                            >
+                                Add poster
+                            </button>
+                        </div>
+
+                        <div className="space-y-4">
+                            {storePosters.length === 0 && (
+                                <div className="rounded border border-dashed p-4 text-sm text-gray-500">
+                                    No posters configured.
+                                </div>
+                            )}
+
+                            {storePosters.map((poster, index) => (
+                                <div
+                                    key={`${poster.id}-${index}`}
+                                    className="rounded-md border p-4"
+                                >
+                                    <div className="mb-3 flex items-center justify-between gap-3">
+                                        <div className="text-sm font-semibold">
+                                            Poster {index + 1}
+                                        </div>
+                                        <div className="flex gap-2">
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    movePoster(index, -1)
+                                                }
+                                                disabled={index === 0}
+                                                className="rounded border px-2 py-1 text-xs hover:bg-gray-50 disabled:opacity-40"
+                                            >
+                                                Up
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    movePoster(index, 1)
+                                                }
+                                                disabled={
+                                                    index ===
+                                                    storePosters.length - 1
+                                                }
+                                                className="rounded border px-2 py-1 text-xs hover:bg-gray-50 disabled:opacity-40"
+                                            >
+                                                Down
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    removePoster(index)
+                                                }
+                                                className="rounded border border-red-200 px-2 py-1 text-xs text-red-700 hover:bg-red-50"
+                                            >
+                                                Remove
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div className="grid gap-3">
+                                        <div>
+                                            <label className="mb-1 block text-xs font-medium text-gray-700">
+                                                ID
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={poster.id}
+                                                onChange={(e) =>
+                                                    updatePoster(index, {
+                                                        id: e.target.value,
+                                                    })
+                                                }
+                                                className="w-full rounded border px-3 py-2 text-sm"
+                                                placeholder="poster-1"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="mb-1 block text-xs font-medium text-gray-700">
+                                                Title
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={poster.title}
+                                                onChange={(e) =>
+                                                    updatePoster(index, {
+                                                        title: e.target.value,
+                                                    })
+                                                }
+                                                className="w-full rounded border px-3 py-2 text-sm"
+                                                placeholder="Poster title"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="mb-1 block text-xs font-medium text-gray-700">
+                                                Description
+                                            </label>
+                                            <textarea
+                                                value={poster.description}
+                                                onChange={(e) =>
+                                                    updatePoster(index, {
+                                                        description:
+                                                            e.target.value,
+                                                    })
+                                                }
+                                                className="w-full rounded border px-3 py-2 text-sm"
+                                                rows={3}
+                                                placeholder="Poster description"
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <div className="mb-2 flex items-center justify-between gap-2">
+                                                <label className="block text-xs font-medium text-gray-700">
+                                                    Image paths
+                                                </label>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        addPosterImagePath(
+                                                            index,
+                                                        )
+                                                    }
+                                                    className="rounded border px-2 py-1 text-xs hover:bg-gray-50"
+                                                >
+                                                    Add image
+                                                </button>
+                                            </div>
+                                            <div className="space-y-2">
+                                                {poster.imagePaths.map(
+                                                    (imagePath, imageIndex) => (
+                                                        <div
+                                                            key={imageIndex}
+                                                            className="flex gap-2"
+                                                        >
+                                                            <input
+                                                                type="text"
+                                                                value={
+                                                                    imagePath
+                                                                }
+                                                                onChange={(e) =>
+                                                                    updatePosterImagePath(
+                                                                        index,
+                                                                        imageIndex,
+                                                                        e.target
+                                                                            .value,
+                                                                    )
+                                                                }
+                                                                className="w-full rounded border px-3 py-2 text-sm"
+                                                                placeholder="/images/store/poster.jpg"
+                                                            />
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    removePosterImagePath(
+                                                                        index,
+                                                                        imageIndex,
+                                                                    )
+                                                                }
+                                                                className="rounded border px-2 py-1 text-xs hover:bg-gray-50"
+                                                            >
+                                                                Remove
+                                                            </button>
+                                                        </div>
+                                                    ),
+                                                )}
+                                            </div>
+                                            <p className="mt-1 text-xs text-gray-500">
+                                                Use image paths/filenames as
+                                                expected by the store page.
+                                            </p>
+                                        </div>
+
+                                        <div>
+                                            <label className="mb-1 block text-xs font-medium text-gray-700">
+                                                Sizes (comma separated)
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={poster.sizes.join(", ")}
+                                                onChange={(e) =>
+                                                    updatePoster(index, {
+                                                        sizes: e.target.value
+                                                            .split(",")
+                                                            .map((s) =>
+                                                                s.trim(),
+                                                            )
+                                                            .filter(Boolean),
+                                                    })
+                                                }
+                                                className="w-full rounded border px-3 py-2 text-sm"
+                                                placeholder="A6, A4, A3"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
                     </div>
                 </div>
             </section>
