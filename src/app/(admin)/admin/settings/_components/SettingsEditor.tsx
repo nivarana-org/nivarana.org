@@ -289,9 +289,9 @@ export default function SettingsEditor({
                 <h2 className="text-xl font-semibold">Banner</h2>
                 <p className="mt-1 text-sm text-gray-600">
                     Global site banner (overlay). Supports a YouTube livestream
-                    or a featured post. Dismissal is controlled by{" "}
-                    <code>banner.date</code> (users who minimized won&apos;t see
-                    it again until this date is newer).
+                    or a featured post. When a user minimizes it, that specific
+                    banner is remembered on their device and won&apos;t show
+                    again unless the banner changes.
                 </p>
 
                 <div className="mt-4 grid gap-4 max-w-3xl">
@@ -444,7 +444,7 @@ export default function SettingsEditor({
                             className="mb-1 block text-sm font-medium"
                             htmlFor="banner.date"
                         >
-                            Banner date (YYYY-MM-DD)
+                            Banner version / re-show date (YYYY-MM-DD)
                         </label>
                         <div className="flex gap-2">
                             <input
@@ -464,8 +464,11 @@ export default function SettingsEditor({
                             </button>
                         </div>
                         <p className="mt-1 text-xs text-gray-500">
-                            Bump this date to re-show the banner to users who
-                            minimized it. Stored as <code>banner.date</code>.
+                            Optional. Stored as <code>banner.date</code> for
+                            backward compatibility. Changing banner content now
+                            also creates a new banner version automatically;
+                            bump this date when you want a simple manual
+                            &quot;re-show&quot; switch.
                         </p>
                     </div>
                 </div>

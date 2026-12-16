@@ -2,10 +2,11 @@ import { getPost, getSettings } from "./queries";
 import { getYouTubeId } from "@/utils/youtube";
 
 export type BannerPayload =
-    | { type: "none"; date: string | null }
+    | { type: "none"; date: string | null; version: string | null }
     | {
           type: "youtube";
           date: string | null;
+          version: string;
           heading: string;
           contentHead: string;
           contentFoot: string;
@@ -15,6 +16,7 @@ export type BannerPayload =
     | {
           type: "featured_post";
           date: string | null;
+          version: string;
           heading: string;
           contentHead: string;
           contentFoot: string;
@@ -29,6 +31,10 @@ export type BannerPayload =
               authors: Array<{ id?: number; slug: string; name: string }>;
           } | null;
       };
+
+function buildBannerVersion(parts: Array<string | null | undefined>) {
+    return parts.map((part) => (part ?? "").trim()).join("|");
+}
 
 export async function GET() {
     const settings = await getSettings([
@@ -62,6 +68,14 @@ export async function GET() {
         const payload: BannerPayload = {
             type: "youtube",
             date,
+            version: buildBannerVersion([
+                "youtube",
+                date,
+                heading,
+                contentHead,
+                contentFoot,
+                youtubeId,
+            ]),
             heading,
             contentHead,
             contentFoot,
@@ -80,6 +94,15 @@ export async function GET() {
             const payload: BannerPayload = {
                 type: "featured_post",
                 date,
+                version: buildBannerVersion([
+                    "featured_post",
+                    date,
+                    heading,
+                    contentHead,
+                    contentFoot,
+                    String(post.id),
+                    post.slug,
+                ]),
                 heading,
                 contentHead,
                 contentFoot,
@@ -105,6 +128,6 @@ export async function GET() {
         }
     }
 
-    const payload: BannerPayload = { type: "none", date };
+    const payload: BannerPayload = { type: "none", date, version: null };
     return Response.json(payload);
 }

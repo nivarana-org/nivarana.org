@@ -17,10 +17,11 @@ type BannerPost = {
 };
 
 type BannerPayload =
-    | { type: "none"; date: string | null }
+    | { type: "none"; date: string | null; version?: string | null }
     | {
           type: "youtube";
           date: string | null;
+          version?: string | null;
           heading: string;
           contentHead: string;
           contentFoot: string;
@@ -30,6 +31,7 @@ type BannerPayload =
     | {
           type: "featured_post";
           date: string | null;
+          version?: string | null;
           heading: string;
           contentHead: string;
           contentFoot: string;
@@ -48,6 +50,14 @@ function isRenderableBanner(
     return false;
 }
 
+function getBannerKey(banner: BannerPayload | null): string | null {
+    if (!banner || banner.type === "none") return null;
+    const version = "version" in banner ? banner.version : null;
+    if (version && version.trim()) return version;
+    // Backward compatibility: older payloads/clients use banner.date.
+    return banner.date ?? null;
+}
+
 function getMinimizeLabel(banner: Exclude<BannerPayload, { type: "none" }>) {
     if (banner.heading) return banner.heading;
     return banner.type === "youtube" ? "Watch live" : "Read featured";
@@ -55,13 +65,13 @@ function getMinimizeLabel(banner: Exclude<BannerPayload, { type: "none" }>) {
 
 export default function Banner() {
     const [banner, setBanner] = useState<BannerPayload | null>(null);
-    const [storedDate] = useState(() => {
+    const [storedKey] = useState(() => {
         if (typeof window === "undefined") return null;
         return localStorage.getItem(LS_KEY);
     });
     const [userMinimized, setUserMinimized] = useState<boolean | null>(null);
 
-    const minimized = userMinimized ?? computeMinimized(banner, storedDate);
+    const minimized = userMinimized ?? computeMinimized(banner, storedKey);
 
     useEffect(() => {
         let active = true;
@@ -100,6 +110,17 @@ export default function Banner() {
     const contentHead = banner.contentHead ?? "";
     const contentFoot = banner.contentFoot ?? "";
 
+    const minimizeBanner = () => {
+        const key = getBannerKey(banner);
+        if (key) {
+            localStorage.setItem(LS_KEY, key);
+        } else {
+            // Fallback for unexpected legacy payloads.
+            localStorage.setItem(LS_KEY, new Date().toISOString());
+        }
+        setUserMinimized(true);
+    };
+
     if (minimized) {
         return (
             <button
@@ -116,28 +137,31 @@ export default function Banner() {
     }
 
     return (
-        <div className="fixed inset-0 z-9999 flex items-center justify-center bg-black/60 p-4 print:hidden">
+        <div
+            className="fixed inset-0 z-9999 flex items-center justify-center bg-black/60 p-4 print:hidden"
+            onClick={(e) => {
+                if (e.target === e.currentTarget) minimizeBanner();
+            }}
+        >
             <div className="relative max-h-full w-full max-w-3xl overflow-y-auto rounded-lg bg-white p-6 shadow-2xl">
                 <button
                     type="button"
-                    onClick={() => {
-                        const today = new Date().toISOString().split("T")[0];
-                        localStorage.setItem(LS_KEY, today);
-                        setUserMinimized(true);
-                    }}
-                    aria-label="Minimize"
-                    className="absolute right-3 top-3 rounded-full p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+                    onClick={minimizeBanner}
+                    aria-label="Minimize banner"
+                    title="Minimize"
+                    className="absolute right-3 top-3 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-nivarana-blue focus:ring-offset-2"
                 >
                     <svg
                         xmlns="http://www.w3.org/2000/svg"
-                        width="24"
-                        height="24"
+                        width="28"
+                        height="28"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
-                        strokeWidth="2"
+                        strokeWidth="2.5"
                         strokeLinecap="round"
                         strokeLinejoin="round"
+                        aria-hidden="true"
                     >
                         <line x1="5" y1="12" x2="19" y2="12"></line>
                     </svg>
@@ -239,11 +263,23 @@ function FeaturedPostBanner({ post }: { post: BannerPost }) {
 
 function computeMinimized(
     banner: BannerPayload | null,
-    storedDate: string | null,
+    storedKey: string | null,
 ): boolean | null {
     if (!banner) return null;
     if (!isRenderableBanner(banner)) return null;
-    const bannerDate = banner.date ?? null;
-    if (!bannerDate || !storedDate || storedDate < bannerDate) return false;
-    return true;
+
+    const bannerKey = getBannerKey(banner);
+    if (!bannerKey) return false;
+    if (!storedKey) return false;
+
+    // Backward compatibility: legacy clients stored a YYYY-MM-DD "banner date".
+    // If both values look like dates, keep the old "show again when date is newer"
+    // behavior. If the current banner uses a non-date key (versioned banner),
+    // only minimize when the exact key matches.
+    const isDateLike = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
+    if (isDateLike(storedKey) && isDateLike(bannerKey)) {
+        return storedKey >= bannerKey;
+    }
+
+    return storedKey === bannerKey;
 }
