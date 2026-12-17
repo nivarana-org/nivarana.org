@@ -104,7 +104,7 @@ export default function AuthorEditPage({ author }: { author: Author }) {
             <Divider className="my-4"></Divider>
 
             <TextField
-                name="intro"
+                name="title"
                 defaultValue={author?.title}
                 label="Title"
                 multiline
