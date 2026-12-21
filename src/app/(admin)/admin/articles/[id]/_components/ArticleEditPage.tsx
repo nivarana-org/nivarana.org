@@ -476,12 +476,7 @@ export default function ArticleEditPage({
                     fullWidth
                     name="intro"
                     defaultValue={post?.intro}
-                    label={
-                        <>
-                            Introduction paragraph (previously called &quot;Meta
-                            Description&quot;
-                        </>
-                    }
+                    label={<>Introduction paragraph</>}
                     multiline
                     minRows={4}
                 ></TextField>
@@ -763,7 +758,7 @@ export default function ArticleEditPage({
                             <RichTextEditor
                                 value={newAuthorBio}
                                 onChange={setNewAuthorBio}
-                                height={160}
+                                height={300}
                             />
                         </FormControl>
                     </div>
