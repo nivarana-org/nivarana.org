@@ -16,6 +16,7 @@ import {
 import type { SelectChangeEvent } from "@mui/material";
 import { addOrEditPostAction } from "./post";
 import { addTagAction } from "./tag-actions";
+import { addAuthorAction } from "./author-actions";
 import type { EditablePost } from "../queries";
 import MediaPicker from "@/app/(admin)/_components/media/MediaPicker";
 import { DateTimePicker } from "@mui/x-date-pickers";
@@ -84,7 +85,7 @@ const languages = [
 
 export default function ArticleEditPage({
     post,
-    allAuthors,
+    allAuthors: initialAllAuthors,
     allCategories,
     allTags: initialAllTags,
 }: {
@@ -114,6 +115,7 @@ export default function ArticleEditPage({
         }
     };
 
+    const [allAuthors, setAllAuthors] = useState(initialAllAuthors);
     const [authors, setAuthors] = useState<number[]>(
         post?.authors?.map((author) => author.id) ?? [],
     );
@@ -124,6 +126,41 @@ export default function ArticleEditPage({
     const editorOptions = allAuthors.filter((author) =>
         (author.title ?? "").toLowerCase().includes("editor"),
     );
+
+    const [newAuthorOpen, setNewAuthorOpen] = useState(false);
+    const [newAuthorSubmitting, setNewAuthorSubmitting] = useState(false);
+    const [newAuthorName, setNewAuthorName] = useState("");
+    const [newAuthorEmail, setNewAuthorEmail] = useState("");
+    const [newAuthorBio, setNewAuthorBio] = useState("");
+    const handleOpenAddAuthor = (name: string) => {
+        setNewAuthorName(name);
+        setNewAuthorEmail("");
+        setNewAuthorBio("");
+        setNewAuthorOpen(true);
+    };
+    const handleCreateAuthor = async () => {
+        const name = newAuthorName.trim();
+        if (!name) {
+            alert("Please enter an author name");
+            return;
+        }
+        setNewAuthorSubmitting(true);
+        const { status, message, data } = await addAuthorAction(
+            name,
+            newAuthorEmail,
+            newAuthorBio,
+        );
+        setNewAuthorSubmitting(false);
+        if (!status || !data) {
+            alert(message);
+            return;
+        }
+        setAllAuthors((prev) =>
+            [...prev, data].sort((a, b) => a.name.localeCompare(b.name)),
+        );
+        setAuthors((prev) => [...prev, data.id]);
+        setNewAuthorOpen(false);
+    };
     const [tags, setTags] = useState<string[]>(
         post?.tags?.map((t) => `${t.id}`) ?? [],
     );
@@ -366,7 +403,8 @@ export default function ArticleEditPage({
                     value={authors}
                     onChange={setAuthors}
                     label="Choose the authors"
-                    helperText="Search by name. Order should be preserved."
+                    helperText="Search by name. Order should be preserved. If a name isn't found, you can create the author here."
+                    onAdd={handleOpenAddAuthor}
                 />
 
                 <FormControl fullWidth>
@@ -674,6 +712,75 @@ export default function ArticleEditPage({
                         disabled={newTagSubmitting}
                     >
                         {newTagSubmitting ? "Adding..." : "Add tag"}
+                    </Button>
+                </DialogActions>
+            </Dialog>
+            <Dialog
+                open={newAuthorOpen}
+                onClose={() => setNewAuthorOpen(false)}
+                fullWidth
+                maxWidth="sm"
+            >
+                <DialogTitle>Add a new author</DialogTitle>
+                <DialogContent>
+                    <div className="grid grid-cols-1 gap-4 pt-2">
+                        <TextField
+                            fullWidth
+                            autoFocus
+                            value={newAuthorName}
+                            onChange={(e) => setNewAuthorName(e.target.value)}
+                            onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                    e.preventDefault();
+                                    handleCreateAuthor();
+                                }
+                            }}
+                            label="Author Name"
+                            slotProps={{
+                                inputLabel: { className: "font-bold" },
+                            }}
+                            helperText="This is the publicly visible name. The profile link is generated from it."
+                        ></TextField>
+                        <TextField
+                            fullWidth
+                            value={newAuthorEmail}
+                            onChange={(e) => setNewAuthorEmail(e.target.value)}
+                            onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                    e.preventDefault();
+                                    handleCreateAuthor();
+                                }
+                            }}
+                            label="Author Email"
+                            type="email"
+                            slotProps={{
+                                inputLabel: { className: "font-bold" },
+                            }}
+                            helperText="Email will be publicly visible. Ensure consent?"
+                        ></TextField>
+                        <FormControl fullWidth>
+                            <FormLabel className="font-bold">Bio</FormLabel>
+                            <RichTextEditor
+                                value={newAuthorBio}
+                                onChange={setNewAuthorBio}
+                                height={160}
+                            />
+                        </FormControl>
+                    </div>
+                </DialogContent>
+                <DialogActions>
+                    <Button
+                        type="button"
+                        onClick={() => setNewAuthorOpen(false)}
+                    >
+                        Cancel
+                    </Button>
+                    <Button
+                        type="button"
+                        onClick={handleCreateAuthor}
+                        disabled={newAuthorSubmitting}
+                    >
+                        {newAuthorSubmitting ? "Adding..." : "Add author"}
                     </Button>
                 </DialogActions>
             </Dialog>

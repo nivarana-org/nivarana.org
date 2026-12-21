@@ -2,6 +2,7 @@ import { sql } from "kysely";
 
 import type { MediaAuthorOption } from "@/types/media";
 
+import { asAdmin } from "./authorization";
 import { db } from "./db";
 import { getArticlesByRelation } from "./queries";
 
@@ -21,6 +22,31 @@ export const getAllAuthors = () =>
         .select(["id", "name", "slug", "title"])
         .orderBy("name", "asc")
         .execute();
+
+/** Insert an author, or update one that already has an id. */
+export const addOrEditAuthor = asAdmin(
+    (author: {
+        id?: number;
+        name: string;
+        email?: string | null;
+        slug?: string | null;
+        description?: string | null;
+        title?: string | null;
+        image?: string | null;
+    }) => {
+        const timestamp = new Date(Date.now());
+        return db
+            .insertInto("authors")
+            .values({ ...author, created_at: timestamp, updated_at: timestamp })
+            .onConflict((oc) =>
+                oc
+                    .column("id")
+                    .doUpdateSet({ ...author, updated_at: timestamp }),
+            )
+            .returning("id")
+            .executeTakeFirstOrThrow();
+    },
+);
 
 /**
  * Author options for media metadata. Authors who are already credited on

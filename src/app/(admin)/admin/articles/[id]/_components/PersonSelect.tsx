@@ -1,6 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { Autocomplete, TextField } from "@mui/material";
+
+import { getPersonOptions, type PersonOption } from "../_lib/person-options";
 
 type Person = {
     id: number;
@@ -13,6 +16,8 @@ type Props = {
     onChange: (ids: number[]) => void;
     label: string;
     helperText?: string;
+    /** When supplied, an "+Add ..." option appears for searches with no match. */
+    onAdd?: (name: string) => void;
 };
 
 /**
@@ -25,25 +30,46 @@ export default function PersonSelect({
     onChange,
     label,
     helperText,
+    onAdd,
 }: Props) {
-    const selectedPeople = value.map(
-        (v) => people.filter((p) => p.id === v)[0],
-    );
+    const [inputValue, setInputValue] = useState("");
+
+    const selectedPeople = value
+        .map((id) => people.find((person) => person.id === id))
+        .filter((person): person is Person => Boolean(person));
+
+    const options = getPersonOptions(people, inputValue, Boolean(onAdd));
 
     return (
-        <Autocomplete
+        <Autocomplete<PersonOption, true>
             multiple
-            options={people}
+            options={options}
             value={selectedPeople}
+            inputValue={inputValue}
+            onInputChange={(_event, value) => setInputValue(value)}
             onChange={(_event, newValue) => {
+                // The add option is a way to start the author form, not a
+                // person to credit, so leave the current selection alone.
+                const addOption = newValue.find((option) => option.isAddOption);
+                setInputValue("");
+                if (addOption) {
+                    onAdd?.(inputValue.trim());
+                    return;
+                }
                 onChange(newValue.map((person) => person.id));
             }}
+            filterOptions={(options) => options}
             isOptionEqualToValue={(option, selected) =>
                 option.id === selected.id
             }
             getOptionKey={(option) => option.id}
             getOptionLabel={(option) => option.name}
             noOptionsText="No people found"
+            renderOption={(props, option) => (
+                <li {...props} key={option.id}>
+                    {option.isAddOption ? <em>{option.name}</em> : option.name}
+                </li>
+            )}
             renderInput={(params) => (
                 <TextField
                     {...params}

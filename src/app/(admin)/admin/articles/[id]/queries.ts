@@ -1,4 +1,4 @@
-export { getAllAuthors, type Author } from "@/data/authors";
+export { addOrEditAuthor, getAllAuthors, type Author } from "@/data/authors";
 export { getAllCategories } from "@/data/categories";
 export { getAllTags } from "@/data/tags";
 
