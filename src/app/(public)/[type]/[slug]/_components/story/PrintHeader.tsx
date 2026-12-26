@@ -55,6 +55,8 @@ export default function PrintHeader({
                         width={1280}
                         height={900}
                         className="h-auto w-full"
+                        loading="eager"
+                        decoding="sync"
                     />
                     <ImageCredit meta={heroMeta} variant="below" />
                 </figure>

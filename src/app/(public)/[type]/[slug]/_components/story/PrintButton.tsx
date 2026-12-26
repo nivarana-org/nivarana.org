@@ -1,5 +1,41 @@
 "use client";
 
+import { useEffect } from "react";
+
+const ensureImagesReadyForPrint = async () => {
+    const images = Array.from(document.images);
+
+    await Promise.all(
+        images.map(async (img) => {
+            img.loading = "eager";
+            img.decoding = "sync";
+
+            if (img.complete && img.naturalWidth > 0) {
+                return;
+            }
+
+            if (typeof img.decode === "function") {
+                try {
+                    await img.decode();
+                    return;
+                } catch {
+                    // Fall back to load/error events below.
+                }
+            }
+
+            await new Promise<void>((resolve) => {
+                const done = () => {
+                    window.clearTimeout(timeout);
+                    resolve();
+                };
+                const timeout = window.setTimeout(done, 3000);
+                img.addEventListener("load", done, { once: true });
+                img.addEventListener("error", done, { once: true });
+            });
+        }),
+    );
+};
+
 /**
  * Opens the browser's print dialog. Saving as a PDF is one of the destinations
  * every browser's print dialog offers, so a separate PDF generator is not
@@ -12,10 +48,24 @@ export default function PrintButton({
 }: {
     className?: string;
 }) {
+    useEffect(() => {
+        const onBeforePrint = () => {
+            void ensureImagesReadyForPrint();
+        };
+
+        window.addEventListener("beforeprint", onBeforePrint);
+        return () => window.removeEventListener("beforeprint", onBeforePrint);
+    }, []);
+
+    const handlePrint = async () => {
+        await ensureImagesReadyForPrint();
+        window.print();
+    };
+
     return (
         <button
             type="button"
-            onClick={() => window.print()}
+            onClick={() => void handlePrint()}
             className={`print:hidden inline-flex items-center gap-2 rounded-md border border-nivarana-green/50 px-4 py-2 font-heading text-sm uppercase tracking-wide text-nivarana-charcoal transition-colors hover:bg-nivarana-green hover:text-white ${className}`.trim()}
         >
             <svg
