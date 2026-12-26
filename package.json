@@ -32,7 +32,7 @@
         "immer": "^11.2.14",
         "kysely": "^0.29.9",
         "moment": "^2.31.0",
-        "next": "16.6.0-canary.21",
+        "next": "16.6.0-canary.36",
         "nodemailer": "^10.6.7",
         "pg": "^8.23.1",
         "razorpay": "^2.9.8",
@@ -60,7 +60,7 @@
         "@types/react-dom": "^19.3.0",
         "@vitejs/plugin-react": "^6.3.1",
         "eslint": "^10.17.0",
-        "eslint-config-next": "16.6.0-canary.21",
+        "eslint-config-next": "16.6.0-canary.36",
         "eslint-config-prettier": "^10.2.0",
         "http-server": "^14.1.1",
         "husky": "^9.1.7",
@@ -79,7 +79,7 @@
     },
     "overrides": {
         "better-auth": {
-            "next": "16.6.0-canary.21"
+            "next": "16.6.0-canary.36"
         }
     }
 }
